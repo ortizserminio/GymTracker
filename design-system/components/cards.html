@@ -1,0 +1,129 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; padding: 20px; }
+  h2 { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; margin-top: 20px; }
+  h2:first-of-type { margin-top: 0; }
+  .label { font-size: 11px; color: #888; margin-top: 8px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .card-open { border: 1.5px solid #5B4FE8; box-shadow: 0 4px 16px rgba(91,79,232,0.15); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .icon-box { width: 48px; height: 48px; border-radius: 12px; background: #EEEDfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .icon-box span { font-size: 22px; }
+  .chip { background: #F0F0F7; border-radius: 20px; padding: 3px 8px; display: inline-flex; }
+  .chip span { font-size: 11px; color: #888; font-weight: 600; }
+  .chip-primary { background: #EEEDfe; }
+  .chip-primary span { color: #5B4FE8; }
+  .divider { height: 1px; background: #EEE; margin: 12px 0; }
+  .number-badge { width: 32px; height: 32px; border-radius: 16px; background: #EEEDfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .number-badge span { color: #5B4FE8; font-weight: 700; font-size: 14px; }
+  .chevron { font-size: 24px; color: #888; font-weight: 300; }
+  .chevron-open { transform: rotate(90deg); color: #5B4FE8; display: inline-block; }
+</style>
+</head>
+<body>
+
+  <h2>Card de Rutina</h2>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="row" style="flex:1;">
+        <div class="icon-box"><span>💪</span></div>
+        <div>
+          <div style="font-size:16px;font-weight:700;color:#1A1A1A;">Pecho y Tríceps</div>
+          <div style="font-size:13px;color:#888;margin-top:2px;">5 ejercicios</div>
+        </div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+  </div>
+  <div class="label">tap → DetalleRutina · swipe izq = editar · swipe der = eliminar</div>
+
+  <h2>Card de Ejercicio (en Detalle)</h2>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="row" style="flex:1;">
+        <div class="number-badge"><span>1</span></div>
+        <div style="font-size:15px;font-weight:600;color:#1A1A1A;flex:1;">Press de banca</div>
+      </div>
+      <div style="width:36px;height:36px;border-radius:18px;background:#E24B4A;display:flex;align-items:center;justify-content:center;"><span style="font-size:16px;">🗑️</span></div>
+    </div>
+  </div>
+  <div class="label">radius.lg · number badge primary · swipe izq = renombrar</div>
+
+  <h2>Card de Entrenamiento (Historial — cerrada)</h2>
+  <div class="card">
+    <div style="display:flex;align-items:flex-start;">
+      <div class="row" style="flex:1;align-items:flex-start;">
+        <div class="icon-box"><span>🏋️</span></div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:700;color:#1A1A1A;">Pecho y Tríceps</div>
+          <div style="font-size:12px;color:#888;margin-top:2px;text-transform:capitalize;">lunes, 16 de junio de 2026</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <div class="chip"><span>💪 3 ejercicios</span></div>
+            <div class="chip"><span>🔁 9 series</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+  </div>
+
+  <h2>Card de Entrenamiento (Historial — abierta)</h2>
+  <div class="card card-open">
+    <div style="display:flex;align-items:flex-start;">
+      <div class="row" style="flex:1;align-items:flex-start;">
+        <div class="icon-box"><span>🏋️</span></div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:700;color:#1A1A1A;">Pecho y Tríceps</div>
+          <div style="font-size:12px;color:#888;margin-top:2px;text-transform:capitalize;">lunes, 16 de junio de 2026</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <div class="chip"><span>💪 3 ejercicios</span></div>
+            <div class="chip"><span>🔁 9 series</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="chevron"><span class="chevron-open">›</span></div>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:14px;font-weight:700;color:#1A1A1A;margin-bottom:4px;">Press de banca</div>
+      <div style="font-size:13px;color:#888;margin-left:8px;margin-top:2px;">Serie 1: 80kg × 8</div>
+      <div style="font-size:13px;color:#888;margin-left:8px;margin-top:2px;">Serie 2: 80kg × 7 · pesado</div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:14px;font-weight:700;color:#1A1A1A;margin-bottom:4px;">Aperturas</div>
+      <div style="font-size:13px;color:#888;margin-left:8px;margin-top:2px;">Serie 1: 20kg × 12</div>
+    </div>
+  </div>
+  <div class="label">estado open: border primary 1.5px · chevron rotado 90°</div>
+
+  <h2>Card de Ejercicio (Entrenar — con series)</h2>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="font-size:16px;font-weight:700;color:#1A1A1A;flex:1;">Press de banca</div>
+      <div class="chip chip-primary"><span>2 series</span></div>
+    </div>
+    <div style="display:flex;align-items:center;margin-bottom:6px;padding-left:36px;gap:8px;">
+      <span style="font-size:11px;color:#888;font-weight:700;text-transform:uppercase;width:60px;">Peso (kg)</span>
+      <span style="font-size:11px;color:#888;font-weight:700;text-transform:uppercase;width:50px;">Reps</span>
+      <span style="font-size:11px;color:#888;font-weight:700;text-transform:uppercase;flex:1;">Nota</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <div style="width:28px;height:28px;border-radius:14px;background:#22C55E;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="color:#fff;font-weight:700;font-size:12px;">1</span></div>
+      <div style="background:#F0F0F7;border-radius:8px;padding:10px;border:1px solid #EEE;width:60px;text-align:center;font-size:15px;color:#1A1A1A;">80</div>
+      <div style="background:#F0F0F7;border-radius:8px;padding:10px;border:1px solid #EEE;width:50px;text-align:center;font-size:15px;color:#1A1A1A;">8</div>
+      <div style="background:#F0F0F7;border-radius:8px;padding:10px;border:1px solid #EEE;flex:1;font-size:15px;color:#888;"></div>
+      <div style="width:32px;height:32px;border-radius:16px;background:#FDECEA;display:flex;align-items:center;justify-content:center;"><span style="color:#E24B4A;font-size:12px;font-weight:700;">✕</span></div>
+    </div>
+    <div style="border:2px dashed #5B4FE8;border-radius:12px;padding:10px;text-align:center;">
+      <span style="color:#5B4FE8;font-weight:700;font-size:14px;">+ Añadir serie</span>
+    </div>
+  </div>
+
+</body>
+</html>

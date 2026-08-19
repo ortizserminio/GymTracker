@@ -1,0 +1,64 @@
+<!-- @dsCard group="Tokens" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; padding: 20px; }
+  h2 { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; margin-top: 20px; }
+  h2:first-of-type { margin-top: 0; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .box { background: #5B4FE8; flex-shrink: 0; }
+  .info { }
+  .name { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+  .val { font-size: 11px; color: #888; font-family: monospace; }
+  .shadow-demo { background: #fff; display: flex; align-items: center; justify-content: center; height: 60px; border-radius: 16px; font-size: 13px; font-weight: 600; color: #1A1A1A; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+  <h2>Border Radius</h2>
+  <div class="card">
+    <div class="row">
+      <div class="box" style="width:40px;height:40px;border-radius:8px;"></div>
+      <div class="info"><div class="name">radius.sm</div><div class="val">8px — inputs, chips pequeños</div></div>
+    </div>
+    <div class="row">
+      <div class="box" style="width:48px;height:48px;border-radius:12px;"></div>
+      <div class="info"><div class="name">radius.md</div><div class="val">12px — inputs, botón +, iconos</div></div>
+    </div>
+    <div class="row">
+      <div class="box" style="width:56px;height:56px;border-radius:16px;"></div>
+      <div class="info"><div class="name">radius.lg</div><div class="val">16px — cards principales, botones grandes</div></div>
+    </div>
+    <div class="row">
+      <div class="box" style="width:64px;height:64px;border-radius:24px;"></div>
+      <div class="info"><div class="name">radius.xl</div><div class="val">24px — modales, overlays</div></div>
+    </div>
+    <div class="row">
+      <div class="box" style="width:40px;height:40px;border-radius:999px;"></div>
+      <div class="info"><div class="name">radius 999</div><div class="val">full circle — chips, dots, avatares</div></div>
+    </div>
+  </div>
+
+  <h2>Shadows</h2>
+  <div class="shadow-demo" style="box-shadow: 0 2px 8px rgba(91,79,232,0.08); margin-left:0;">
+    shadow.sm — cards, inputs, botón +
+  </div>
+  <div class="shadow-demo" style="box-shadow: 0 4px 16px rgba(91,79,232,0.12);">
+    shadow.md — botón CTA, header card
+  </div>
+
+  <h2>Spacing base</h2>
+  <div class="card">
+    <div class="row"><div class="box" style="width:4px;height:20px;border-radius:2px;"></div><div class="info"><div class="name">4px</div><div class="val">gap entre chips, dots</div></div></div>
+    <div class="row"><div class="box" style="width:8px;height:20px;border-radius:2px;"></div><div class="info"><div class="name">8px</div><div class="val">gap entre elementos serie, padding chip</div></div></div>
+    <div class="row"><div class="box" style="width:10px;height:20px;border-radius:2px;"></div><div class="info"><div class="name">10px</div><div class="val">gap entre cards, padding chip</div></div></div>
+    <div class="row"><div class="box" style="width:12px;height:20px;border-radius:2px;"></div><div class="info"><div class="name">12px</div><div class="val">gap interno, marginBottom header</div></div></div>
+    <div class="row"><div class="box" style="width:16px;height:20px;border-radius:2px;"></div><div class="info"><div class="name">16px</div><div class="val">padding card, gap iconos</div></div></div>
+    <div class="row"><div class="box" style="width:20px;height:20px;border-radius:2px;"></div><div class="info"><div class="name">20px</div><div class="val">padding horizontal pantalla (base)</div></div></div>
+  </div>
+</body>
+</html>

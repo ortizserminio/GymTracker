@@ -1,0 +1,79 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; padding: 20px; }
+  h2 { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; margin-top: 24px; }
+  h2:first-of-type { margin-top: 0; }
+  .label { font-size: 11px; color: #888; margin-top: 8px; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+  .modal-title { font-size: 18px; font-weight: 700; color: #1A1A1A; margin-bottom: 16px; }
+  .modal-input { border: 1.5px solid #5B4FE8; border-radius: 10px; padding: 12px; font-size: 16px; color: #1A1A1A; width: 100%; outline: none; margin-bottom: 20px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; border: 1.5px solid #EEE; text-align: center; }
+  .btn-cancel span { color: #888; font-weight: 600; font-size: 14px; }
+  .btn-save { flex: 1; padding: 12px; border-radius: 10px; background: #5B4FE8; text-align: center; }
+  .btn-save span { color: #fff; font-weight: 700; font-size: 14px; }
+  .gym-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .gym-name-btn { flex: 1; padding: 12px 14px; background: #F0F0F7; border-radius: 12px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .gym-edit-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .gym-add-btn { border: 1.5px dashed #5B4FE8; border-radius: 12px; padding: 12px; text-align: center; margin-top: 4px; }
+  .gym-add-btn span { color: #5B4FE8; font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body>
+
+  <h2>Modal Renombrar (Rutina / Ejercicio)</h2>
+  <div class="modal-box">
+    <div class="modal-title">Renombrar</div>
+    <input class="modal-input" value="Pecho y Tríceps" readonly>
+    <div class="modal-btns">
+      <div class="btn-cancel"><span>Cancelar</span></div>
+      <div class="btn-save"><span>Guardar</span></div>
+    </div>
+  </div>
+  <div class="label">overlay rgba(0,0,0,0.4) · animationType: fade · width: 85% · radius 16px · padding 24px</div>
+
+  <h2 style="margin-top:24px;">Modal Selector de Gimnasio</h2>
+  <div class="modal-box">
+    <div class="modal-title">¿En qué gimnasio entrenas?</div>
+
+    <div class="gym-row">
+      <div class="gym-name-btn">Gym McFit</div>
+      <div class="gym-edit-btn">✏️</div>
+    </div>
+    <div class="gym-row">
+      <div class="gym-name-btn">CrossFit Box</div>
+      <div class="gym-edit-btn">✏️</div>
+    </div>
+
+    <div class="gym-add-btn"><span>＋ Añadir gimnasio</span></div>
+
+    <div class="btn-cancel" style="margin-top:8px;"><span>Cancelar</span></div>
+  </div>
+  <div class="label">aparece al iniciar entrenamiento · tap en nombre = seleccionar · ✏️ = renombrar inline</div>
+
+  <h2>Modal Gimnasio — estado editando</h2>
+  <div class="modal-box">
+    <div class="modal-title">¿En qué gimnasio entrenas?</div>
+    <div class="gym-row">
+      <input style="flex:1;border:1.5px solid #5B4FE8;border-radius:12px;padding:10px 12px;font-size:15px;color:#1A1A1A;outline:none;" value="Gym McFit" readonly>
+      <div style="width:40px;height:40px;border-radius:20px;background:#5B4FE8;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span style="color:#fff;font-weight:700;font-size:18px;">✓</span>
+      </div>
+    </div>
+    <div class="gym-row">
+      <div class="gym-name-btn">CrossFit Box</div>
+      <div class="gym-edit-btn">✏️</div>
+    </div>
+    <div class="gym-add-btn"><span>＋ Añadir gimnasio</span></div>
+    <div class="btn-cancel" style="margin-top:8px;"><span>Cancelar</span></div>
+  </div>
+  <div class="label">al editar: input con border primary + botón ✓ circular</div>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!-- @dsCard group="Tokens" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; padding: 20px; }
+  h2 { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; margin-top: 20px; }
+  h2:first-of-type { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .swatch { border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .swatch-color { height: 56px; }
+  .swatch-info { padding: 8px 10px; }
+  .swatch-name { font-size: 12px; font-weight: 700; color: #1A1A1A; }
+  .swatch-hex { font-size: 11px; color: #888; margin-top: 1px; font-family: monospace; }
+</style>
+</head>
+<body>
+  <h2>Colores primarios</h2>
+  <div class="grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#5B4FE8;"></div>
+      <div class="swatch-info"><div class="swatch-name">primary</div><div class="swatch-hex">#5B4FE8</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#EEEDfe;"></div>
+      <div class="swatch-info"><div class="swatch-name">primaryLight</div><div class="swatch-hex">#EEEDfe</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#4438C8;"></div>
+      <div class="swatch-info"><div class="swatch-name">primaryDark</div><div class="swatch-hex">#4438C8</div></div>
+    </div>
+  </div>
+
+  <h2>Estados</h2>
+  <div class="grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#E24B4A;"></div>
+      <div class="swatch-info"><div class="swatch-name">danger</div><div class="swatch-hex">#E24B4A</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FDECEA;"></div>
+      <div class="swatch-info"><div class="swatch-name">dangerLight</div><div class="swatch-hex">#FDECEA</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#22C55E;"></div>
+      <div class="swatch-info"><div class="swatch-name">success</div><div class="swatch-hex">#22C55E</div></div>
+    </div>
+  </div>
+
+  <h2>Neutros</h2>
+  <div class="grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#1A1A1A;"></div>
+      <div class="swatch-info"><div class="swatch-name">text</div><div class="swatch-hex">#1A1A1A</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#888888;"></div>
+      <div class="swatch-info"><div class="swatch-name">muted</div><div class="swatch-hex">#888888</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#EEEEEE; border:1px solid #ddd;"></div>
+      <div class="swatch-info"><div class="swatch-name">border</div><div class="swatch-hex">#EEEEEE</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#F0F0F7; border:1px solid #ddd;"></div>
+      <div class="swatch-info"><div class="swatch-name">bg</div><div class="swatch-hex">#F0F0F7</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FFFFFF; border:1px solid #ddd;"></div>
+      <div class="swatch-info"><div class="swatch-name">card / white</div><div class="swatch-hex">#FFFFFF</div></div>
+    </div>
+  </div>
+</body>
+</html>

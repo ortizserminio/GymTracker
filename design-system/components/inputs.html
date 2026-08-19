@@ -1,0 +1,112 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; padding: 20px; }
+  h2 { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; margin-top: 20px; }
+  h2:first-of-type { margin-top: 0; }
+  .group { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); display: flex; flex-direction: column; gap: 14px; }
+  .label { font-size: 11px; color: #888; }
+  .row { display: flex; align-items: center; gap: 10px; }
+
+  /* Main text input */
+  .input-main { flex: 1; background: #fff; border-radius: 12px; padding: 14px 16px; font-size: 15px; color: #1A1A1A; box-shadow: 0 2px 8px rgba(91,79,232,0.08); border: none; outline: none; }
+  .input-main::placeholder { color: #888; }
+
+  /* Modal input */
+  .input-modal { width: 100%; border: 1.5px solid #5B4FE8; border-radius: 10px; padding: 12px; font-size: 16px; color: #1A1A1A; outline: none; background: #fff; }
+
+  /* Serie inputs (trio) */
+  .serie-row { display: flex; align-items: center; gap: 8px; }
+  .serie-num { width: 28px; height: 28px; border-radius: 14px; background: #EEEDfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .serie-num span { color: #5B4FE8; font-weight: 700; font-size: 12px; }
+  .input-serie { background: #F0F0F7; border-radius: 8px; padding: 10px; font-size: 15px; color: #1A1A1A; text-align: center; border: 1px solid #EEE; }
+  .input-serie::placeholder { color: #888; }
+  .input-serie-peso { width: 60px; }
+  .input-serie-reps { width: 50px; }
+  .input-serie-nota { flex: 1; text-align: left; }
+
+  /* Gym edit input */
+  .input-gym { flex: 1; border: 1.5px solid #5B4FE8; border-radius: 12px; padding: 10px 12px; font-size: 15px; color: #1A1A1A; outline: none; background: #fff; }
+  .btn-confirm { width: 40px; height: 40px; border-radius: 20px; background: #5B4FE8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .btn-confirm span { color: #fff; font-weight: 700; font-size: 18px; }
+
+  /* States */
+  .input-focused { border: 1.5px solid #5B4FE8; }
+  .table-header { display: flex; align-items: center; padding-left: 36px; gap: 8px; margin-bottom: 6px; }
+  .table-header span { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <h2>Input principal (Rutinas / Ejercicios)</h2>
+  <div class="group">
+    <div class="row">
+      <input class="input-main" placeholder="Nueva rutina..." readonly>
+      <div style="background:#5B4FE8;border-radius:12px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(91,79,232,0.08);">
+        <span style="color:#fff;font-size:26px;font-weight:300;">+</span>
+      </div>
+    </div>
+    <div class="label">background: card · radius.md · shadow.sm · fontSize 15 · con botón + a la derecha</div>
+    <div class="row">
+      <input class="input-main input-focused" placeholder="Nuevo ejercicio..." style="border:1.5px solid #5B4FE8;" readonly>
+    </div>
+    <div class="label">Estado focused: borde primary 1.5px</div>
+  </div>
+
+  <h2>Input Modal (Renombrar)</h2>
+  <div class="group">
+    <input class="input-modal" value="Pecho y Tríceps" readonly>
+    <div class="label">border 1.5px primary · radius 10px · fontSize 16</div>
+  </div>
+
+  <h2>Inputs de Serie (Peso / Reps / Nota)</h2>
+  <div class="group">
+    <div class="table-header">
+      <span style="width:60px;">Peso (kg)</span>
+      <span style="width:50px;">Reps</span>
+      <span style="flex:1;">Nota</span>
+    </div>
+    <div class="serie-row">
+      <div class="serie-num"><span>1</span></div>
+      <input class="input-serie input-serie-peso" placeholder="80" readonly>
+      <input class="input-serie input-serie-reps" placeholder="8" readonly>
+      <input class="input-serie input-serie-nota" placeholder="nota..." readonly>
+      <div style="width:32px;height:32px;border-radius:16px;background:#FDECEA;display:flex;align-items:center;justify-content:center;">
+        <span style="color:#E24B4A;font-size:12px;font-weight:700;">✕</span>
+      </div>
+    </div>
+    <div class="serie-row">
+      <div class="serie-num" style="background:#22C55E;"><span style="color:#fff;">2</span></div>
+      <input class="input-serie input-serie-peso" value="85" readonly>
+      <input class="input-serie input-serie-reps" value="6" readonly>
+      <input class="input-serie input-serie-nota" placeholder="nota..." readonly>
+      <div style="width:32px;height:32px;border-radius:16px;background:#FDECEA;display:flex;align-items:center;justify-content:center;">
+        <span style="color:#E24B4A;font-size:12px;font-weight:700;">✕</span>
+      </div>
+    </div>
+    <div class="serie-row">
+      <div class="serie-num" style="background:#E24B4A;"><span style="color:#fff;">3</span></div>
+      <input class="input-serie input-serie-peso" value="75" readonly>
+      <input class="input-serie input-serie-reps" value="7" readonly>
+      <input class="input-serie input-serie-nota" value="fallo" readonly>
+      <div style="width:32px;height:32px;border-radius:16px;background:#FDECEA;display:flex;align-items:center;justify-content:center;">
+        <span style="color:#E24B4A;font-size:12px;font-weight:700;">✕</span>
+      </div>
+    </div>
+    <div class="label">Badge de número: verde = mejora, rojo = baja vs sesión anterior</div>
+  </div>
+
+  <h2>Input Gimnasio (inline editable)</h2>
+  <div class="group">
+    <div class="row">
+      <input class="input-gym" value="Gym McFit" readonly>
+      <div class="btn-confirm"><span>✓</span></div>
+    </div>
+    <div class="label">border primary · radius.md · con botón confirmar circular</div>
+  </div>
+</body>
+</html>

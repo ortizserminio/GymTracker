@@ -1,0 +1,136 @@
+<!-- @dsCard group="Screens" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; width: 390px; }
+  .header { padding: 56px 20px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .title { font-size: 28px; font-weight: 800; color: #1A1A1A; }
+  .subtitle { font-size: 14px; color: #888; margin-top: 2px; }
+  .toggle-row { display: flex; gap: 6px; }
+  .toggle-btn { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .toggle-btn.active { background: #5B4FE8; border: 1.5px solid #5B4FE8; color: #fff; }
+  .toggle-btn.inactive { background: #fff; border: 1.5px solid #EEE; color: #888; }
+  .list { padding: 0 20px 40px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .card.open { border: 1.5px solid #5B4FE8; box-shadow: 0 4px 16px rgba(91,79,232,0.15); }
+  .card-header { display: flex; align-items: flex-start; }
+  .card-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
+  .icon-box { width: 48px; height: 48px; border-radius: 12px; background: #EEEDfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px; }
+  .card-title { font-size: 16px; font-weight: 700; color: #1A1A1A; }
+  .card-fecha { font-size: 12px; color: #888; margin-top: 2px; text-transform: capitalize; }
+  .stats-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .stat-chip { background: #F0F0F7; border-radius: 20px; padding: 3px 8px; }
+  .stat-chip span { font-size: 11px; color: #888; font-weight: 600; }
+  .chevron { font-size: 24px; color: #888; font-weight: 300; }
+  .chevron.open { color: #5B4FE8; transform: rotate(90deg); display: inline-block; }
+  .divider { height: 1px; background: #EEE; margin: 12px 0; }
+  .ej-bloque { margin-bottom: 10px; }
+  .ej-nombre { font-size: 14px; font-weight: 700; color: #1A1A1A; margin-bottom: 4px; }
+  .serie-texto { font-size: 13px; color: #888; margin-left: 8px; margin-top: 2px; }
+
+  /* Calendar */
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 20px; }
+  .cal-nav-btn { width: 40px; height: 40px; border-radius: 20px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,232,0.08); font-size: 24px; color: #5B4FE8; font-weight: 600; }
+  .cal-mes { font-size: 18px; font-weight: 800; color: #1A1A1A; }
+  .cal-card { background: #fff; border-radius: 16px; padding: 16px; margin: 0 20px 16px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .cal-day-headers { display: flex; margin-bottom: 4px; }
+  .cal-dh { flex: 1; text-align: center; font-size: 12px; font-weight: 700; color: #888; padding: 6px 0; }
+  .cal-grid { display: flex; flex-wrap: wrap; }
+  .cal-cell { flex: 0 0 calc(100%/7); height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 999px; }
+  .cal-cell .day { font-size: 14px; color: #1A1A1A; font-weight: 500; }
+  .cal-cell .dot { width: 5px; height: 5px; border-radius: 3px; background: #5B4FE8; margin-top: 1px; }
+  .cal-cell.has-ent .day { font-weight: 700; color: #5B4FE8; }
+  .cal-cell.selected { background: #5B4FE8; }
+  .cal-cell.selected .day { color: #fff; font-weight: 700; }
+  .cal-cell.today { background: #EEEDfe; }
+  .cal-cell.today .day { color: #5B4FE8; font-weight: 700; }
+  .cal-legend { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid #EEE; }
+  .cal-legend-item { display: flex; align-items: center; gap: 6px; }
+  .cal-legend-item span { font-size: 12px; color: #888; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="title">Historial</div>
+      <div class="subtitle">12 entrenamientos</div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-btn active">☰</div>
+      <div class="toggle-btn inactive">▦</div>
+    </div>
+  </div>
+
+  <!-- Vista Lista -->
+  <div class="list">
+    <!-- Card abierta -->
+    <div class="card open">
+      <div class="card-header">
+        <div class="card-left">
+          <div class="icon-box">🏋️</div>
+          <div style="flex:1;">
+            <div class="card-title">Pecho y Tríceps</div>
+            <div class="card-fecha">lunes, 16 de junio de 2026</div>
+            <div class="stats-row">
+              <div class="stat-chip"><span>💪 3 ejercicios</span></div>
+              <div class="stat-chip"><span>🔁 9 series</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="chevron open">›</span>
+      </div>
+      <div class="divider"></div>
+      <div class="ej-bloque">
+        <div class="ej-nombre">Press de banca</div>
+        <div class="serie-texto">Serie 1: 80kg × 8</div>
+        <div class="serie-texto">Serie 2: 80kg × 7 · pesado</div>
+        <div class="serie-texto">Serie 3: 75kg × 8</div>
+      </div>
+      <div class="ej-bloque">
+        <div class="ej-nombre">Aperturas</div>
+        <div class="serie-texto">Serie 1: 20kg × 12</div>
+        <div class="serie-texto">Serie 2: 20kg × 10</div>
+      </div>
+    </div>
+
+    <!-- Card cerrada -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-left">
+          <div class="icon-box">🏋️</div>
+          <div style="flex:1;">
+            <div class="card-title">Piernas</div>
+            <div class="card-fecha">viernes, 13 de junio de 2026</div>
+            <div class="stats-row">
+              <div class="stat-chip"><span>💪 4 ejercicios</span></div>
+              <div class="stat-chip"><span>🔁 12 series</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-left">
+          <div class="icon-box">🏋️</div>
+          <div style="flex:1;">
+            <div class="card-title">Espalda y Bíceps</div>
+            <div class="card-fecha">miércoles, 11 de junio de 2026</div>
+            <div class="stats-row">
+              <div class="stat-chip"><span>💪 4 ejercicios</span></div>
+              <div class="stat-chip"><span>🔁 10 series</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="chevron">›</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

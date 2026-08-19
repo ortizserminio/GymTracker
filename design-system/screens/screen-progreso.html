@@ -1,0 +1,145 @@
+<!-- @dsCard group="Screens" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; width: 390px; }
+  .header { padding: 56px 20px 12px; }
+  .title { font-size: 28px; font-weight: 800; color: #1A1A1A; }
+  .subtitle { font-size: 14px; color: #888; margin-top: 2px; }
+  .section-label { padding: 16px 20px 8px; font-size: 12px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .chip-row { display: flex; gap: 8px; padding: 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .chip { padding: 9px 16px; border-radius: 20px; border: 1.5px solid #EEE; background: #fff; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .chip.active { background: #5B4FE8; border-color: #5B4FE8; }
+  .chip span { font-size: 14px; font-weight: 600; color: #888; }
+  .chip.active span { color: #fff; }
+  .compound-dot { width: 6px; height: 6px; border-radius: 3px; background: #5B4FE8; flex-shrink: 0; }
+
+  /* Chart card */
+  .chart-card { margin: 20px 20px 16px; background: #5B4FE8; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(91,79,232,0.12); }
+  .chart-labels { padding: 18px 20px 10px; }
+  .chart-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .chart-sub { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .chart-area { height: 160px; position: relative; padding: 0 20px 16px; }
+  .chart-grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 0 20px; }
+  .chart-gridline { border-top: 1px solid rgba(255,255,255,0.15); height: 0; }
+  svg.chart { width: 100%; height: 140px; display: block; }
+
+  /* Table card */
+  .table-card { margin: 0 20px 40px; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .table-title { font-size: 16px; font-weight: 700; color: #1A1A1A; margin-bottom: 10px; }
+  .table-row { display: flex; align-items: center; padding: 8px 4px; border-radius: 8px; }
+  .table-row.even { background: #F0F0F7; }
+  .th { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; }
+  .td { font-size: 13px; color: #1A1A1A; }
+  .peso-chip { background: #EEEDfe; border-radius: 20px; padding: 3px 8px; display: inline-flex; }
+  .peso-chip span { color: #5B4FE8; font-weight: 700; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">Progreso</div>
+    <div class="subtitle">Evolución de tu peso máximo</div>
+  </div>
+
+  <div class="section-label">Rutina</div>
+  <div class="chip-row">
+    <div class="chip active"><span>Pecho y Tríceps</span></div>
+    <div class="chip"><span>Piernas</span></div>
+    <div class="chip"><span>Espalda y Bíceps</span></div>
+  </div>
+
+  <div class="section-label">Ejercicio</div>
+  <div class="chip-row">
+    <div class="chip active"><span>Press de banca</span></div>
+    <div class="chip"><div class="compound-dot"></div><span>Press inclinado</span></div>
+    <div class="chip"><span>Aperturas</span></div>
+    <div class="chip"><span>Fondos</span></div>
+  </div>
+
+  <!-- Gráfica simulada con SVG -->
+  <div class="chart-card">
+    <div class="chart-labels">
+      <div class="chart-title">Press de banca</div>
+      <div class="chart-sub">Peso máximo por sesión (kg)</div>
+    </div>
+    <div style="padding: 0 12px 16px; position:relative;">
+      <!-- Y axis labels -->
+      <div style="position:absolute;left:12px;top:0;bottom:16px;display:flex;flex-direction:column;justify-content:space-between;width:30px;">
+        <span style="font-size:9px;color:rgba(255,255,255,0.6);">90</span>
+        <span style="font-size:9px;color:rgba(255,255,255,0.6);">80</span>
+        <span style="font-size:9px;color:rgba(255,255,255,0.6);">70</span>
+        <span style="font-size:9px;color:rgba(255,255,255,0.6);">60</span>
+      </div>
+      <svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:120px;display:block;margin-left:28px;width:calc(100% - 28px);">
+        <!-- Grid lines -->
+        <line x1="0" y1="0" x2="320" y2="0" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <line x1="0" y1="40" x2="320" y2="40" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <line x1="0" y1="80" x2="320" y2="80" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <line x1="0" y1="120" x2="320" y2="120" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <!-- Gradient fill -->
+        <defs>
+          <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+          </linearGradient>
+        </defs>
+        <!-- Fill area -->
+        <path d="M10,100 C40,90 70,80 100,72 C130,64 160,50 190,40 C220,30 250,25 280,18 C295,14 310,10 320,8 L320,120 L10,120 Z" fill="url(#fillGrad)"/>
+        <!-- Line -->
+        <path d="M10,100 C40,90 70,80 100,72 C130,64 160,50 190,40 C220,30 250,25 280,18 C295,14 310,10 320,8" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Dots -->
+        <circle cx="10" cy="100" r="5" fill="#fff" stroke="#5B4FE8" stroke-width="2"/>
+        <circle cx="100" cy="72" r="5" fill="#fff" stroke="#5B4FE8" stroke-width="2"/>
+        <circle cx="190" cy="40" r="5" fill="#fff" stroke="#5B4FE8" stroke-width="2"/>
+        <circle cx="280" cy="18" r="5" fill="#fff" stroke="#5B4FE8" stroke-width="2"/>
+        <circle cx="320" cy="8" r="5" fill="#fff" stroke="#5B4FE8" stroke-width="2"/>
+        <!-- X labels -->
+        <text x="10" y="116" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle">02/05</text>
+        <text x="100" y="116" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle">11/05</text>
+        <text x="190" y="116" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle">25/05</text>
+        <text x="280" y="116" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle">09/06</text>
+        <text x="316" y="116" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle">16/06</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Tabla resumen -->
+  <div class="table-card">
+    <div class="table-title">Resumen</div>
+    <div class="table-row" style="padding-bottom:4px;">
+      <span class="th" style="flex:2;">Fecha</span>
+      <span class="th" style="width:80px;text-align:center;">Peso máx.</span>
+      <span class="th" style="width:60px;text-align:center;">Series</span>
+    </div>
+    <div class="table-row even">
+      <span class="td" style="flex:2;">16 jun 26</span>
+      <div style="width:80px;display:flex;justify-content:center;"><div class="peso-chip"><span>90kg</span></div></div>
+      <span class="td" style="width:60px;text-align:center;">4</span>
+    </div>
+    <div class="table-row">
+      <span class="td" style="flex:2;">9 jun 26</span>
+      <div style="width:80px;display:flex;justify-content:center;"><div class="peso-chip"><span>87.5kg</span></div></div>
+      <span class="td" style="width:60px;text-align:center;">4</span>
+    </div>
+    <div class="table-row even">
+      <span class="td" style="flex:2;">25 may 26</span>
+      <div style="width:80px;display:flex;justify-content:center;"><div class="peso-chip"><span>85kg</span></div></div>
+      <span class="td" style="width:60px;text-align:center;">3</span>
+    </div>
+    <div class="table-row">
+      <span class="td" style="flex:2;">11 may 26</span>
+      <div style="width:80px;display:flex;justify-content:center;"><div class="peso-chip"><span>82.5kg</span></div></div>
+      <span class="td" style="width:60px;text-align:center;">3</span>
+    </div>
+    <div class="table-row even">
+      <span class="td" style="flex:2;">2 may 26</span>
+      <div style="width:80px;display:flex;justify-content:center;"><div class="peso-chip"><span>80kg</span></div></div>
+      <span class="td" style="width:60px;text-align:center;">3</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!-- @dsCard group="Screens" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; width: 390px; min-height: 844px; }
+  .navbar { height: 56px; background: #fff; border-bottom: 1px solid #EEE; display: flex; align-items: center; padding: 0 16px; gap: 10px; }
+  .back { font-size: 17px; color: #5B4FE8; }
+  .nav-title { font-size: 17px; font-weight: 700; color: #1A1A1A; }
+  .content { padding-bottom: 40px; }
+  .start-btn { margin: 20px; background: #5B4FE8; border-radius: 16px; padding: 18px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 16px rgba(91,79,232,0.12); }
+  .start-btn span { color: #fff; }
+  .start-btn .icon { font-size: 16px; }
+  .start-btn .text { font-size: 17px; font-weight: 700; }
+  .section { padding: 0 20px 10px; font-size: 18px; font-weight: 700; color: #1A1A1A; }
+  .input-row { display: flex; gap: 10px; padding: 0 20px 16px; }
+  .input { flex: 1; background: #fff; border-radius: 12px; padding: 14px 16px; font-size: 15px; color: #888; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .btn-add { background: #5B4FE8; border-radius: 12px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .btn-add span { color: #fff; font-size: 26px; font-weight: 300; line-height: 1; }
+  .list { padding: 0 20px; display: flex; flex-direction: column; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .card-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .num-badge { width: 32px; height: 32px; border-radius: 16px; background: #EEEDfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .num-badge span { color: #5B4FE8; font-weight: 700; font-size: 14px; }
+  .card-title { font-size: 15px; font-weight: 600; color: #1A1A1A; flex: 1; }
+  .delete-btn { width: 36px; height: 36px; border-radius: 18px; background: #E24B4A; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+</style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="back">‹ Rutinas</div>
+    <div class="nav-title">Pecho y Tríceps</div>
+  </div>
+
+  <div class="content">
+    <div class="start-btn">
+      <span class="icon">▶</span>
+      <span class="text">Empezar entrenamiento</span>
+    </div>
+
+    <div class="section">Ejercicios</div>
+
+    <div class="input-row">
+      <div class="input">Nuevo ejercicio...</div>
+      <div class="btn-add"><span>+</span></div>
+    </div>
+
+    <div class="list">
+      <div class="card">
+        <div class="card-left">
+          <div class="num-badge"><span>1</span></div>
+          <div class="card-title">Press de banca</div>
+        </div>
+        <div class="delete-btn">🗑️</div>
+      </div>
+      <div class="card">
+        <div class="card-left">
+          <div class="num-badge"><span>2</span></div>
+          <div class="card-title">Aperturas con mancuernas</div>
+        </div>
+        <div class="delete-btn">🗑️</div>
+      </div>
+      <div class="card">
+        <div class="card-left">
+          <div class="num-badge"><span>3</span></div>
+          <div class="card-title">Press inclinado</div>
+        </div>
+        <div class="delete-btn">🗑️</div>
+      </div>
+      <div class="card">
+        <div class="card-left">
+          <div class="num-badge"><span>4</span></div>
+          <div class="card-title">Fondos en paralelas</div>
+        </div>
+        <div class="delete-btn">🗑️</div>
+      </div>
+      <div class="card">
+        <div class="card-left">
+          <div class="num-badge"><span>5</span></div>
+          <div class="card-title">Extensiones tríceps polea</div>
+        </div>
+        <div class="delete-btn">🗑️</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

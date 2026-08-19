@@ -1,0 +1,139 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; padding: 20px; }
+  h2 { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; margin-top: 20px; }
+  h2:first-of-type { margin-top: 0; }
+  .group { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .label { font-size: 11px; color: #888; margin-top: 2px; }
+
+  /* Primary CTA */
+  .btn-primary { background: #5B4FE8; border-radius: 16px; padding: 18px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 16px rgba(91,79,232,0.12); width: 100%; }
+  .btn-primary span { color: #fff; font-size: 17px; font-weight: 700; }
+
+  /* Add button (+) */
+  .btn-add { background: #5B4FE8; border-radius: 12px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,232,0.08); flex-shrink: 0; }
+  .btn-add span { color: #fff; font-size: 26px; font-weight: 300; line-height: 1; }
+
+  /* Save */
+  .btn-save { background: #5B4FE8; border-radius: 16px; padding: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(91,79,232,0.12); width: 100%; }
+  .btn-save span { color: #fff; font-size: 17px; font-weight: 700; }
+
+  /* Add serie dashed */
+  .btn-add-serie { border: 2px dashed #5B4FE8; border-radius: 12px; padding: 10px; display: flex; align-items: center; justify-content: center; width: 100%; }
+  .btn-add-serie span { color: #5B4FE8; font-weight: 700; font-size: 14px; }
+
+  /* Delete (icon) */
+  .btn-delete { background: #E24B4A; border-radius: 18px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+  .btn-delete-lg { background: #E24B4A; border-radius: 16px; width: 70px; height: 50px; display: flex; align-items: center; justify-content: center; }
+
+  /* Edit swipe */
+  .btn-edit { background: #4A90E2; border-radius: 16px; width: 60px; height: 50px; display: flex; align-items: center; justify-content: center; }
+
+  /* Toggle activo/inactivo */
+  .btn-toggle { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .btn-toggle.active { background: #5B4FE8; border: 1.5px solid #5B4FE8; }
+  .btn-toggle.inactive { background: #fff; border: 1.5px solid #EEE; }
+  .btn-toggle span { font-size: 16px; }
+
+  /* Modal buttons */
+  .btn-modal-cancel { flex: 1; padding: 12px; border-radius: 10px; border: 1.5px solid #EEE; display: flex; align-items: center; justify-content: center; }
+  .btn-modal-cancel span { color: #888; font-weight: 600; font-size: 14px; }
+  .btn-modal-save { flex: 1; padding: 12px; border-radius: 10px; background: #5B4FE8; display: flex; align-items: center; justify-content: center; }
+  .btn-modal-save span { color: #fff; font-weight: 700; font-size: 14px; }
+
+  /* Chip / selector */
+  .btn-chip { padding: 9px 16px; border-radius: 20px; border: 1.5px solid #EEE; background: #fff; display: inline-flex; align-items: center; }
+  .btn-chip.active { background: #5B4FE8; border-color: #5B4FE8; }
+  .btn-chip span { font-size: 14px; font-weight: 600; color: #888; }
+  .btn-chip.active span { color: #fff; }
+
+  /* Gym change */
+  .btn-gym-change { padding: 8px 12px; border-radius: 20px; background: #EEEDfe; border: 1.5px solid #5B4FE8; display: inline-flex; }
+  .btn-gym-change span { color: #5B4FE8; font-weight: 700; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h2>CTA Principal</h2>
+  <div class="group">
+    <div class="btn-primary"><span>▶</span><span>Empezar entrenamiento</span></div>
+    <div class="label">Fondo primary · radius.lg · shadow.md · 17px/700</div>
+    <div class="btn-save"><span>💾  Guardar entrenamiento</span></div>
+    <div class="label">Igual al anterior, icono emoji</div>
+  </div>
+
+  <h2>Botón Añadir (+)</h2>
+  <div class="group">
+    <div class="row">
+      <div class="btn-add"><span>+</span></div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#1A1A1A;">Botón + cuadrado</div>
+        <div class="label">50×50 · radius.md · primary</div>
+      </div>
+    </div>
+    <div class="btn-add-serie"><span>+ Añadir serie</span></div>
+    <div class="label">Borde dashed primary · radius.md</div>
+  </div>
+
+  <h2>Acciones destructivas y edición</h2>
+  <div class="group">
+    <div class="row">
+      <div class="btn-delete"><span style="font-size:16px;">🗑️</span></div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#1A1A1A;">Eliminar (icon)</div>
+        <div class="label">36×36 · circle · danger</div>
+      </div>
+      <div class="btn-delete-lg"><span style="font-size:20px;">🗑️</span></div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#1A1A1A;">Swipe derecha</div>
+        <div class="label">70×50 · radius.lg</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="btn-edit"><span style="font-size:20px;">✏️</span></div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#1A1A1A;">Editar (swipe izq.)</div>
+        <div class="label">60×50 · #4A90E2 · radius.lg</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Toggle vista (Lista / Calendario)</h2>
+  <div class="group">
+    <div class="row">
+      <div class="btn-toggle active"><span style="color:#fff;">☰</span></div>
+      <div class="btn-toggle inactive"><span>▦</span></div>
+      <div class="label">Active: primary bg · Inactive: card bg + border</div>
+    </div>
+  </div>
+
+  <h2>Botones de Modal</h2>
+  <div class="group">
+    <div class="row">
+      <div class="btn-modal-cancel"><span>Cancelar</span></div>
+      <div class="btn-modal-save"><span>Guardar</span></div>
+    </div>
+    <div class="label">flex 1:1 · radius 10px</div>
+  </div>
+
+  <h2>Chip selector (Rutina / Ejercicio / Gym)</h2>
+  <div class="group">
+    <div class="row">
+      <div class="btn-chip active"><span>Pecho</span></div>
+      <div class="btn-chip"><span>Piernas</span></div>
+      <div class="btn-chip"><span>Espalda</span></div>
+    </div>
+    <div class="label">radius 20px · active: primary · inactive: card + border</div>
+    <div class="row">
+      <div class="btn-gym-change"><span>Cambiar</span></div>
+    </div>
+    <div class="label">Gym change: primaryLight bg + primary border</div>
+  </div>
+</body>
+</html>

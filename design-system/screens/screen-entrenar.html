@@ -1,0 +1,111 @@
+<!-- @dsCard group="Screens" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #F0F0F7; width: 390px; }
+  .navbar { height: 56px; background: #fff; border-bottom: 1px solid #EEE; display: flex; align-items: center; padding: 0 16px; }
+  .back { font-size: 17px; color: #5B4FE8; }
+  .nav-title { font-size: 17px; font-weight: 700; color: #1A1A1A; margin-left: 10px; }
+  .scroll { padding: 20px 20px 120px; }
+  .header-card { background: #5B4FE8; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(91,79,232,0.12); }
+  .header-emoji { font-size: 36px; }
+  .header-title { font-size: 20px; font-weight: 800; color: #fff; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .gym-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .gym-chip { background: #fff; border-radius: 20px; padding: 8px 14px; border: 1.5px solid #EEE; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .gym-chip span { color: #1A1A1A; font-weight: 600; font-size: 13px; }
+  .gym-change { padding: 8px 12px; border-radius: 20px; background: #EEEDfe; border: 1.5px solid #5B4FE8; }
+  .gym-change span { color: #5B4FE8; font-weight: 700; font-size: 13px; }
+  .ejercicio-card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(91,79,232,0.08); }
+  .ej-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .ej-nombre { font-size: 16px; font-weight: 700; color: #1A1A1A; flex: 1; }
+  .badge { background: #EEEDfe; border-radius: 20px; padding: 4px 10px; }
+  .badge span { color: #5B4FE8; font-size: 12px; font-weight: 600; }
+  .prev-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .prev-label { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; }
+  .prev-pill { background: #F0F0F7; border-radius: 20px; padding: 3px 8px; border: 1px solid #EEE; }
+  .prev-pill span { font-size: 11px; color: #888; font-weight: 600; }
+  .table-head { display: flex; align-items: center; padding-left: 36px; gap: 8px; margin-bottom: 6px; }
+  .th { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; }
+  .serie-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .snum { width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .snum span { font-weight: 700; font-size: 12px; }
+  .sinput { background: #F0F0F7; border-radius: 8px; padding: 10px; font-size: 15px; color: #1A1A1A; text-align: center; border: 1px solid #EEE; }
+  .sdel { width: 32px; height: 32px; border-radius: 16px; background: #FDECEA; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sdel span { color: #E24B4A; font-size: 12px; font-weight: 700; }
+  .add-serie { border: 2px dashed #5B4FE8; border-radius: 12px; padding: 10px; text-align: center; }
+  .add-serie span { color: #5B4FE8; font-weight: 700; font-size: 14px; }
+  .save-btn { background: #5B4FE8; border-radius: 16px; padding: 18px; text-align: center; margin-top: 8px; box-shadow: 0 4px 16px rgba(91,79,232,0.12); }
+  .save-btn span { color: #fff; font-size: 17px; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="back">‹</div>
+    <div class="nav-title">Entrenamiento</div>
+  </div>
+
+  <div class="scroll">
+    <div class="header-card">
+      <div class="header-emoji">🏋️</div>
+      <div>
+        <div class="header-title">Pecho y Tríceps</div>
+        <div class="header-sub">miércoles, 18 de junio</div>
+      </div>
+    </div>
+
+    <div class="gym-row">
+      <div class="gym-chip"><span>🏢 Gym McFit</span></div>
+      <div class="gym-change"><span>Cambiar</span></div>
+    </div>
+
+    <!-- Ejercicio 1 -->
+    <div class="ejercicio-card">
+      <div class="ej-header">
+        <div class="ej-nombre">Press de banca</div>
+        <div class="badge"><span>2 series</span></div>
+      </div>
+      <div class="prev-row">
+        <span class="prev-label">Últ. sesión →</span>
+        <div class="prev-pill"><span>80kg × 8</span></div>
+        <div class="prev-pill"><span>80kg × 7</span></div>
+      </div>
+      <div class="table-head">
+        <span class="th" style="width:60px;">Peso (kg)</span>
+        <span class="th" style="width:50px;">Reps</span>
+        <span class="th" style="flex:1;">Nota</span>
+      </div>
+      <div class="serie-row">
+        <div class="snum" style="background:#22C55E;"><span style="color:#fff;">1</span></div>
+        <div class="sinput" style="width:60px;">82</div>
+        <div class="sinput" style="width:50px;">8</div>
+        <div class="sinput" style="flex:1;text-align:left;"></div>
+        <div class="sdel"><span>✕</span></div>
+      </div>
+      <div class="serie-row">
+        <div class="snum" style="background:#EEEDfe;"><span style="color:#5B4FE8;">2</span></div>
+        <div class="sinput" style="width:60px;color:#888;">80</div>
+        <div class="sinput" style="width:50px;"></div>
+        <div class="sinput" style="flex:1;text-align:left;color:#888;">nota...</div>
+        <div class="sdel"><span>✕</span></div>
+      </div>
+      <div class="add-serie"><span>+ Añadir serie</span></div>
+    </div>
+
+    <!-- Ejercicio 2 -->
+    <div class="ejercicio-card">
+      <div class="ej-header">
+        <div class="ej-nombre">Aperturas</div>
+        <div class="badge"><span>0 series</span></div>
+      </div>
+      <div class="add-serie"><span>+ Añadir serie</span></div>
+    </div>
+
+    <div class="save-btn"><span>💾  Guardar entrenamiento</span></div>
+  </div>
+</body>
+</html>
