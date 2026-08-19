@@ -1,61 +1,148 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
-  StyleSheet, Alert, KeyboardAvoidingView, Platform, Modal, FlatList,
+  StyleSheet, Alert, KeyboardAvoidingView, Platform, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getRutinas, saveEntrenamiento, crearId, getGimnasios, saveGimnasio, getEntrenamientos } from '../storage';
+import {
+  getRutinas, saveEntrenamiento, updateEntrenamiento, crearId,
+  getGimnasios, saveGimnasio, getEntrenamientos,
+  getBorrador, saveBorrador, deleteBorrador,
+  getUltimoGimnasio, setUltimoGimnasio,
+} from '../storage';
+import { buscarEnSesion } from '../ejercicios';
 import { colors, radius, shadow } from '../theme';
 
+const serieVacia = () => ({ peso: '', reps: '', nota: '' });
+
 export default function EntrenarScreen({ route, navigation }) {
-  const { rutinaId } = route.params;
+  const { rutinaId, entrenamientoId } = route.params;
+  const editando = !!entrenamientoId;
+
   const [rutina, setRutina] = useState(null);
   const [series, setSeries] = useState({});
+  const [cargado, setCargado] = useState(false);
 
-  // Instante en que se abre la pantalla. Da a la sesión un intervalo real
-  // (no un único punto) para poder cruzarla con el entreno del Apple Watch.
-  const horaInicio = useRef(new Date().toISOString());
-
-  // Previous session state: { ejercicioNombre: [{ peso, reps, nota }] }
+  // Sesión anterior por ejercicio, para la referencia "Últ. sesión →".
   const [ultimaSesion, setUltimaSesion] = useState({});
 
-  // Gym state
   const [gimnasios, setGimnasios] = useState([]);
-  const [gimModal, setGimModal] = useState(true);
+  const [gimModal, setGimModal] = useState(false);
   const [gimnasioActual, setGimnasioActual] = useState(null);
   const [editandoGym, setEditandoGym] = useState(null);
   const [nombreGymEdit, setNombreGymEdit] = useState('');
 
+  const horaInicio = useRef(new Date().toISOString());
+  const guardadoRef = useRef(false);
+
   useEffect(() => {
+    let vivo = true;
+
     async function cargarDatos() {
-      const rutinas = await getRutinas();
+      const [rutinas, todos, gyms] = await Promise.all([
+        getRutinas(), getEntrenamientos(), getGimnasios(),
+      ]);
+      if (!vivo) return;
+
       const r = rutinas.find(x => x.id === rutinaId);
-      if (r) {
-        setRutina(r);
-        // Load last session for each exercise
-        const todos = await getEntrenamientos();
-        const ultima = {};
-        r.ejercicios.forEach(ej => {
-          for (const e of todos) {
-            const ejPrev = e.ejercicios.find(x => x.nombre === ej.nombre);
-            if (ejPrev && ejPrev.series.length > 0) {
-              ultima[ej.nombre] = ejPrev.series;
-              break;
-            }
+      if (!r) { setCargado(true); return; }
+      setRutina(r);
+      setGimnasios(gyms);
+
+      const original = editando ? todos.find(e => e.id === entrenamientoId) : null;
+
+      // La referencia de la última sesión no debe incluir la que estás
+      // editando: se compararía consigo misma.
+      const anteriores = todos.filter(e => e.id !== entrenamientoId);
+      const ultima = {};
+      r.ejercicios.forEach(ej => {
+        for (const e of anteriores) {
+          const ejPrev = buscarEnSesion(e, ej);
+          if (ejPrev && ejPrev.series.length > 0) {
+            ultima[ej.id] = ejPrev.series;
+            break;
           }
-        });
-        setUltimaSesion(ultima);
+        }
+      });
+      setUltimaSesion(ultima);
+
+      if (original) {
+        // Modo edición: precargar lo que ya se guardó.
+        const previas = {};
+        original.ejercicios.forEach(ej => { previas[ej.id] = ej.series || []; });
+        setSeries(previas);
+        horaInicio.current = original.horaInicio || original.fecha;
+        if (original.gimnasioId) {
+          setGimnasioActual({ id: original.gimnasioId, nombre: original.gimnasioNombre });
+        }
+      } else {
+        // Sesión nueva: recuperar borrador si lo hay.
+        const borrador = await getBorrador(rutinaId);
+        if (!vivo) return;
+        if (borrador?.series && Object.keys(borrador.series).length > 0) {
+          setSeries(borrador.series);
+          if (borrador.horaInicio) horaInicio.current = borrador.horaInicio;
+          if (borrador.gimnasio) setGimnasioActual(borrador.gimnasio);
+          Alert.alert(
+            'Entrenamiento recuperado',
+            'Hemos restaurado lo que tenías a medias en esta rutina.'
+          );
+        } else {
+          // Sin borrador: proponer el último gimnasio usado en vez de
+          // interrumpir con el selector cada vez.
+          const ultimoGym = await getUltimoGimnasio();
+          if (!vivo) return;
+          if (ultimoGym) setGimnasioActual(ultimoGym);
+          else setGimModal(true);
+        }
       }
-      getGimnasios().then(setGimnasios);
+      setCargado(true);
     }
+
     cargarDatos();
-  }, [rutinaId]);
+    return () => { vivo = false; };
+  }, [rutinaId, entrenamientoId, editando]);
+
+  // Persistir el borrador en cada cambio. Antes las series vivían sólo en
+  // memoria: una llamada entrante o que iOS descartara la app se llevaba la
+  // sesión entera. En edición no hay borrador, se guarda con el botón.
+  useEffect(() => {
+    if (!cargado || editando || guardadoRef.current) return;
+    if (Object.keys(series).length === 0) return;
+    saveBorrador(rutinaId, {
+      series,
+      horaInicio: horaInicio.current,
+      gimnasio: gimnasioActual,
+    });
+  }, [series, gimnasioActual, cargado, editando, rutinaId]);
+
+  const hayDatos = useCallback(() => (
+    Object.values(series).some(lista =>
+      (lista || []).some(s => s.peso?.trim() || s.reps?.trim() || s.nota?.trim())
+    )
+  ), [series]);
+
+  // Avisar antes de abandonar con trabajo sin guardar.
+  useEffect(() => {
+    const quitar = navigation.addListener('beforeRemove', (e) => {
+      if (guardadoRef.current || !hayDatos()) return;
+      e.preventDefault();
+      Alert.alert(
+        '¿Salir del entrenamiento?',
+        editando
+          ? 'Perderás los cambios que no hayas guardado.'
+          : 'Se queda guardado como borrador y podrás seguir luego.',
+        [
+          { text: 'Seguir aquí', style: 'cancel' },
+          { text: 'Salir', style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
+        ]
+      );
+    });
+    return quitar;
+  }, [navigation, hayDatos, editando]);
 
   const agregarSerie = (ejId) => {
-    setSeries(prev => ({
-      ...prev,
-      [ejId]: [...(prev[ejId] || []), { peso: '', reps: '', nota: '' }],
-    }));
+    setSeries(prev => ({ ...prev, [ejId]: [...(prev[ejId] || []), serieVacia()] }));
   };
 
   const actualizarSerie = (ejId, idx, campo, valor) => {
@@ -75,11 +162,23 @@ export default function EntrenarScreen({ route, navigation }) {
   };
 
   const guardar = async () => {
+    // Antes se podía guardar una sesión con cero series, que luego contaba
+    // como día entrenado en el calendario.
+    const totalSeries = Object.values(series).reduce((n, l) => n + (l?.length || 0), 0);
+    if (totalSeries === 0) {
+      Alert.alert('Sin series', 'Añade al menos una serie antes de guardar.');
+      return;
+    }
+    if (!hayDatos()) {
+      Alert.alert('Series vacías', 'Rellena el peso o las repeticiones de alguna serie.');
+      return;
+    }
+
     const entrenamiento = {
-      id: crearId(),
+      id: entrenamientoId || crearId(),
       rutinaId: rutina.id,
       rutinaNombre: rutina.nombre,
-      fecha: new Date().toISOString(),
+      fecha: editando ? undefined : new Date().toISOString(),
       horaInicio: horaInicio.current,
       horaFin: new Date().toISOString(),
       gimnasioId: gimnasioActual?.id || null,
@@ -90,9 +189,36 @@ export default function EntrenarScreen({ route, navigation }) {
         series: series[ej.id] || [],
       })),
     };
-    await saveEntrenamiento(entrenamiento);
-    Alert.alert('¡Listo!', '¡Entrenamiento guardado correctamente!', [
+
+    guardadoRef.current = true;
+
+    if (editando) {
+      const todos = await getEntrenamientos();
+      const original = todos.find(e => e.id === entrenamientoId);
+      // Conservar la fecha original: es la que ordena el histórico.
+      entrenamiento.fecha = original?.fecha || new Date().toISOString();
+      await updateEntrenamiento(entrenamiento);
+    } else {
+      await saveEntrenamiento(entrenamiento);
+      await deleteBorrador(rutinaId);
+    }
+    if (gimnasioActual) await setUltimoGimnasio(gimnasioActual);
+
+    Alert.alert('¡Listo!', editando ? 'Cambios guardados.' : '¡Entrenamiento guardado correctamente!', [
       { text: 'Genial', onPress: () => navigation.goBack() },
+    ]);
+  };
+
+  const descartarBorrador = () => {
+    Alert.alert('Descartar entrenamiento', '¿Seguro que quieres borrar lo que llevas?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Descartar', style: 'destructive', onPress: async () => {
+          guardadoRef.current = true;
+          await deleteBorrador(rutinaId);
+          navigation.goBack();
+        },
+      },
     ]);
   };
 
@@ -114,18 +240,14 @@ export default function EntrenarScreen({ route, navigation }) {
     if (!n) return;
     const actualizado = { ...editandoGym, nombre: n };
     await saveGimnasio(actualizado);
-    const lista = await getGimnasios();
-    setGimnasios(lista);
-    if (gimnasioActual?.id === editandoGym.id) {
-      setGimnasioActual(actualizado);
-    }
+    setGimnasios(await getGimnasios());
+    if (gimnasioActual?.id === editandoGym.id) setGimnasioActual(actualizado);
     setEditandoGym(null);
     setNombreGymEdit('');
   };
 
-  const agregarGimnasio = async () => {
-    const nuevo = { id: crearId(), nombre: '' };
-    setEditandoGym(nuevo);
+  const agregarGimnasio = () => {
+    setEditandoGym({ id: crearId(), nombre: '' });
     setNombreGymEdit('');
   };
 
@@ -133,10 +255,8 @@ export default function EntrenarScreen({ route, navigation }) {
     if (!editandoGym) return;
     const n = nombreGymEdit.trim();
     if (!n) return;
-    const nuevo = { ...editandoGym, nombre: n };
-    await saveGimnasio(nuevo);
-    const lista = await getGimnasios();
-    setGimnasios(lista);
+    await saveGimnasio({ ...editandoGym, nombre: n });
+    setGimnasios(await getGimnasios());
     setEditandoGym(null);
     setNombreGymEdit('');
   };
@@ -166,25 +286,40 @@ export default function EntrenarScreen({ route, navigation }) {
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={styles.headerCard}>
             <Text style={styles.headerEmoji}>🏋️</Text>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.headerTitle}>{rutina.nombre}</Text>
-              <Text style={styles.headerSub}>{new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+              <Text style={styles.headerSub}>
+                {editando
+                  ? 'Editando entrenamiento'
+                  : new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </Text>
             </View>
           </View>
 
-          {/* Gym chip */}
           <View style={styles.gymChipRow}>
             {gimnasioActual ? (
               <>
                 <View style={styles.gymChip}>
                   <Text style={styles.gymChipText}>🏢 {gimnasioActual.nombre}</Text>
                 </View>
-                <TouchableOpacity style={styles.gymChangeBtn} onPress={() => setGimModal(true)} activeOpacity={0.8}>
+                <TouchableOpacity
+                  style={styles.gymChangeBtn}
+                  onPress={() => setGimModal(true)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Cambiar gimnasio, actualmente ${gimnasioActual.nombre}`}
+                >
                   <Text style={styles.gymChangeBtnText}>Cambiar</Text>
                 </TouchableOpacity>
               </>
             ) : (
-              <TouchableOpacity style={styles.gymSelectBtn} onPress={() => setGimModal(true)} activeOpacity={0.8}>
+              <TouchableOpacity
+                style={styles.gymSelectBtn}
+                onPress={() => setGimModal(true)}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Seleccionar gimnasio"
+              >
                 <Text style={styles.gymSelectBtnText}>🏢 Seleccionar gimnasio</Text>
               </TouchableOpacity>
             )}
@@ -192,7 +327,7 @@ export default function EntrenarScreen({ route, navigation }) {
 
           {rutina.ejercicios.map(ej => {
             const seriesEj = series[ej.id] || [];
-            const prevSeries = ultimaSesion[ej.nombre] || [];
+            const prevSeries = ultimaSesion[ej.id] || [];
             return (
               <View key={ej.id} style={styles.ejercicioCard}>
                 <View style={styles.ejercicioHeader}>
@@ -202,7 +337,6 @@ export default function EntrenarScreen({ route, navigation }) {
                   </View>
                 </View>
 
-                {/* Previous session reference */}
                 {prevSeries.length > 0 && (
                   <View style={styles.prevSesionRow}>
                     <Text style={styles.prevSesionLabel}>Últ. sesión →</Text>
@@ -228,7 +362,9 @@ export default function EntrenarScreen({ route, navigation }) {
 
                 {seriesEj.map((s, idx) => {
                   const color = getColorSerie(s, prevSeries[idx]);
-                  const badgeBg = color === 'green' ? '#22C55E' : color === 'yellow' ? '#F59E0B' : color === 'red' ? colors.danger : colors.primaryLight;
+                  const badgeBg = color === 'green' ? colors.success
+                    : color === 'yellow' ? colors.warning
+                    : color === 'red' ? colors.danger : colors.primaryLight;
                   const badgeColor = color ? colors.white : colors.primary;
                   return (
                     <View key={idx} style={[styles.serieRow, color && styles.serieRowColored]}>
@@ -242,6 +378,7 @@ export default function EntrenarScreen({ route, navigation }) {
                         placeholder={prevSeries[idx]?.peso || '0'}
                         placeholderTextColor={colors.muted}
                         keyboardType="decimal-pad"
+                        accessibilityLabel={`${ej.nombre}, serie ${idx + 1}, peso en kilos`}
                       />
                       <TextInput
                         style={[styles.serieInput, { width: 50 }]}
@@ -250,6 +387,7 @@ export default function EntrenarScreen({ route, navigation }) {
                         placeholder={prevSeries[idx]?.reps || '0'}
                         placeholderTextColor={colors.muted}
                         keyboardType="number-pad"
+                        accessibilityLabel={`${ej.nombre}, serie ${idx + 1}, repeticiones`}
                       />
                       <TextInput
                         style={[styles.serieInput, { flex: 1 }]}
@@ -257,29 +395,59 @@ export default function EntrenarScreen({ route, navigation }) {
                         onChangeText={v => actualizarSerie(ej.id, idx, 'nota', v)}
                         placeholder="nota..."
                         placeholderTextColor={colors.muted}
+                        accessibilityLabel={`${ej.nombre}, serie ${idx + 1}, nota`}
                       />
-                      <TouchableOpacity style={styles.deleteSerieBtn} onPress={() => eliminarSerie(ej.id, idx)}>
+                      <TouchableOpacity
+                        style={styles.deleteSerieBtn}
+                        onPress={() => eliminarSerie(ej.id, idx)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Eliminar serie ${idx + 1} de ${ej.nombre}`}
+                      >
                         <Text style={styles.deleteSerieTxt}>✕</Text>
                       </TouchableOpacity>
                     </View>
                   );
                 })}
 
-                <TouchableOpacity style={styles.addSerieBtn} onPress={() => agregarSerie(ej.id)} activeOpacity={0.8}>
+                <TouchableOpacity
+                  style={styles.addSerieBtn}
+                  onPress={() => agregarSerie(ej.id)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Añadir serie a ${ej.nombre}`}
+                >
                   <Text style={styles.addSerieTxt}>+ Añadir serie</Text>
                 </TouchableOpacity>
               </View>
             );
           })}
 
-          <TouchableOpacity style={styles.saveBtn} onPress={guardar} activeOpacity={0.85}>
-            <Text style={styles.saveBtnText}>💾  Guardar entrenamiento</Text>
+          <TouchableOpacity
+            style={styles.saveBtn}
+            onPress={guardar}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={editando ? 'Guardar cambios' : 'Guardar entrenamiento'}
+          >
+            <Text style={styles.saveBtnText}>
+              {editando ? '💾  Guardar cambios' : '💾  Guardar entrenamiento'}
+            </Text>
           </TouchableOpacity>
+
+          {!editando && hayDatos() && (
+            <TouchableOpacity
+              style={styles.discardBtn}
+              onPress={descartarBorrador}
+              accessibilityRole="button"
+              accessibilityLabel="Descartar este entrenamiento"
+            >
+              <Text style={styles.discardTxt}>Descartar entrenamiento</Text>
+            </TouchableOpacity>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Gym selector modal */}
-      <Modal visible={gimModal} transparent animationType="fade">
+      <Modal visible={gimModal} transparent animationType="fade" onRequestClose={() => setGimModal(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>¿En qué gimnasio entrenas?</Text>
@@ -294,17 +462,35 @@ export default function EntrenarScreen({ route, navigation }) {
                       onChangeText={setNombreGymEdit}
                       autoFocus
                       selectTextOnFocus
+                      accessibilityLabel="Nombre del gimnasio"
                     />
-                    <TouchableOpacity style={styles.gymConfirmBtn} onPress={guardarNombreGym}>
+                    <TouchableOpacity
+                      style={styles.gymConfirmBtn}
+                      onPress={guardarNombreGym}
+                      accessibilityRole="button"
+                      accessibilityLabel="Confirmar nombre"
+                    >
                       <Text style={styles.gymConfirmTxt}>✓</Text>
                     </TouchableOpacity>
                   </>
                 ) : (
                   <>
-                    <TouchableOpacity style={styles.gymNameBtn} onPress={() => seleccionarGimnasio(gym)} activeOpacity={0.75}>
+                    <TouchableOpacity
+                      style={styles.gymNameBtn}
+                      onPress={() => seleccionarGimnasio(gym)}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Entrenar en ${gym.nombre}`}
+                    >
                       <Text style={styles.gymNameTxt}>{gym.nombre}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.gymEditBtn} onPress={() => iniciarEdicionGym(gym)} activeOpacity={0.8}>
+                    <TouchableOpacity
+                      style={styles.gymEditBtn}
+                      onPress={() => iniciarEdicionGym(gym)}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Renombrar ${gym.nombre}`}
+                    >
                       <Text style={{ fontSize: 18 }}>✏️</Text>
                     </TouchableOpacity>
                   </>
@@ -321,18 +507,35 @@ export default function EntrenarScreen({ route, navigation }) {
                   autoFocus
                   placeholder="Nombre del gimnasio..."
                   placeholderTextColor={colors.muted}
+                  accessibilityLabel="Nombre del nuevo gimnasio"
                 />
-                <TouchableOpacity style={styles.gymConfirmBtn} onPress={confirmarNuevoGym}>
+                <TouchableOpacity
+                  style={styles.gymConfirmBtn}
+                  onPress={confirmarNuevoGym}
+                  accessibilityRole="button"
+                  accessibilityLabel="Crear gimnasio"
+                >
                   <Text style={styles.gymConfirmTxt}>✓</Text>
                 </TouchableOpacity>
               </View>
             )}
 
-            <TouchableOpacity style={styles.gymAddBtn} onPress={agregarGimnasio} activeOpacity={0.8}>
+            <TouchableOpacity
+              style={styles.gymAddBtn}
+              onPress={agregarGimnasio}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Añadir gimnasio"
+            >
               <Text style={styles.gymAddBtnText}>＋ Añadir gimnasio</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.modalBtnCancel} onPress={() => setGimModal(false)}>
+            <TouchableOpacity
+              style={styles.modalBtnCancel}
+              onPress={() => setGimModal(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar selector de gimnasio"
+            >
               <Text style={styles.modalBtnCancelText}>Cancelar</Text>
             </TouchableOpacity>
           </View>
@@ -353,7 +556,6 @@ const styles = StyleSheet.create({
   headerEmoji: { fontSize: 36 },
   headerTitle: { fontSize: 20, fontWeight: '800', color: colors.white },
   headerSub: { fontSize: 13, color: 'rgba(255,255,255,0.7)', marginTop: 2, textTransform: 'capitalize' },
-  // Gym chip
   gymChipRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 },
   gymChip: {
     backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8,
@@ -370,7 +572,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, ...shadow.sm,
   },
   gymSelectBtnText: { color: colors.muted, fontWeight: '600', fontSize: 13 },
-  // Exercise cards
   ejercicioCard: {
     backgroundColor: colors.card, borderRadius: radius.lg,
     padding: 16, marginBottom: 16, ...shadow.sm,
@@ -381,7 +582,6 @@ const styles = StyleSheet.create({
   seriesBadgeText: { color: colors.primary, fontSize: 12, fontWeight: '600' },
   tableHeader: { flexDirection: 'row', alignItems: 'center', paddingLeft: 36, marginBottom: 6, gap: 8 },
   tableHeaderText: { fontSize: 11, color: colors.muted, fontWeight: '600', textTransform: 'uppercase' },
-  // Previous session
   prevSesionRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 8, flexWrap: 'wrap' },
   prevSesionLabel: { fontSize: 11, color: colors.muted, fontWeight: '700', textTransform: 'uppercase' },
   prevSesionSeries: { flexDirection: 'row', gap: 4, flexWrap: 'wrap' },
@@ -416,13 +616,13 @@ const styles = StyleSheet.create({
     paddingVertical: 18, alignItems: 'center', marginTop: 8, ...shadow.md,
   },
   saveBtnText: { color: colors.white, fontSize: 17, fontWeight: '700' },
-  // Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center' },
-  modalBox: { backgroundColor: '#fff', borderRadius: 16, padding: 24, width: '85%' },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A', marginBottom: 16 },
-  modalBtnCancel: { marginTop: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#EEEEEE', alignItems: 'center' },
-  modalBtnCancelText: { color: '#888', fontWeight: '600' },
-  // Gym list rows in modal
+  discardBtn: { marginTop: 12, paddingVertical: 14, alignItems: 'center' },
+  discardTxt: { color: colors.danger, fontWeight: '600', fontSize: 14 },
+  modalOverlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', alignItems: 'center' },
+  modalBox: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 24, width: '85%' },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 16 },
+  modalBtnCancel: { marginTop: 8, padding: 12, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center' },
+  modalBtnCancelText: { color: colors.muted, fontWeight: '600' },
   gymRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 8 },
   gymNameBtn: { flex: 1, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: colors.bg, borderRadius: radius.md },
   gymNameTxt: { fontSize: 15, fontWeight: '600', color: colors.text },
@@ -435,7 +635,7 @@ const styles = StyleSheet.create({
     width: 40, height: 40, borderRadius: 20,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
   },
-  gymConfirmTxt: { color: '#fff', fontWeight: '700', fontSize: 18 },
+  gymConfirmTxt: { color: colors.white, fontWeight: '700', fontSize: 18 },
   gymAddBtn: {
     marginTop: 4, borderWidth: 1.5, borderColor: colors.primary,
     borderStyle: 'dashed', borderRadius: radius.md,

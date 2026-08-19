@@ -1,8 +1,13 @@
 # Informe de GymTracker — qué cambiaría
 
-Revisión completa de los ~2.500 loc de `App.js` + `src/`. Nada de esto está
-aplicado: es una lista para decidir. Cada punto lleva su número para poder
-pedirlos sueltos («hazme el 3 y el 9»).
+Revisión completa de los ~2.500 loc de `App.js` + `src/`.
+
+> **Estado: 21 de 22 aplicados** en la rama `mejoras-informe`.
+> Queda pendiente el **21** (Team ID), que necesita que decidas con qué cuenta
+> de Apple quieres firmar. El resto está hecho, con 36 tests y linter en verde.
+>
+> Sin verificar en ejecución: `xcode-select` apunta fuera de Xcode en este Mac,
+> así que no se pudo arrancar el simulador. Ver nota al final.
 
 ---
 
@@ -178,3 +183,27 @@ target real es `15.1`.
 
 El **5** es el que más recomiendo mirar pronto: no da error, no se nota, y
 cuanto más tiempo pase más historial hay que reconstruir a mano.
+
+---
+
+## Antes de probarlo en el iPhone
+
+1. **Reinstalar desde Xcode.** Cambiaron el esquema de URL y las versiones de
+   librerías con parte nativa (`react-native-screens`, `safe-area-context`,
+   `svg`). Los Pods ya están regenerados, pero hace falta compilar de nuevo.
+
+2. **No se pudo verificar en ejecución.** `xcode-select` de este Mac no apunta
+   a Xcode, así que no hubo forma de arrancar el simulador. Se arregla con:
+
+   ```
+   sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+   ```
+
+   Lo verificado es: 36 tests de la lógica pura, linter sin avisos y el bundle
+   de iOS construyéndose entero. Nada de eso prueba que las pantallas se vean
+   bien en el móvil.
+
+3. **`async-storage` se dejó a propósito en 3.0.2.** Expo espera la 2.2.0, pero
+   bajar de versión mayor la capa de almacenamiento con tus entrenamientos
+   dentro es más arriesgado que el problema que resolvería. Si algún día da
+   guerra, ése es el sitio donde mirar.
