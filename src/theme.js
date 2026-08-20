@@ -1,16 +1,21 @@
 export const colors = {
   primary: '#5B4FE8',
-  primaryLight: '#EEEDfe',
+  primaryLight: '#EEEDFE',
   primaryDark: '#4438C8',
   danger: '#E24B4A',
   dangerLight: '#FDECEA',
   success: '#22C55E',
+  warning: '#F59E0B',
+  // Azul de las acciones de editar al deslizar.
+  info: '#4A90E2',
   bg: '#F0F0F7',
   card: '#FFFFFF',
   text: '#1A1A1A',
   muted: '#888888',
   border: '#EEEEEE',
   white: '#FFFFFF',
+  // Fondo de los modales.
+  overlay: 'rgba(0,0,0,0.4)',
 };
 
 export const radius = {

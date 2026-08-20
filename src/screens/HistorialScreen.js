@@ -1,11 +1,12 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
-  View, Text, TouchableOpacity, FlatList, ScrollView,
-  StyleSheet, StatusBar, Dimensions,
+  View, Text, TouchableOpacity, FlatList, ScrollView, TextInput,
+  StyleSheet, StatusBar, Dimensions, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import { getEntrenamientos } from '../storage';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { Swipeable } from 'react-native-gesture-handler';
+import { getEntrenamientos, deleteEntrenamiento, contarDatosDemo, borrarDatosDemo } from '../storage';
 import { getSalud, buscarSalud, formatearDuracion } from '../salud';
 import { colors, radius, shadow } from '../theme';
 
@@ -217,16 +218,22 @@ function ChipsSalud({ workout }) {
 }
 
 export default function HistorialScreen() {
+  const navigation = useNavigation();
   const [entrenamientos, setEntrenamientos] = useState([]);
   const [salud, setSalud] = useState([]);
   const [expandido, setExpandido] = useState(null);
   const [vista, setVista] = useState('lista'); // 'lista' | 'calendario'
+  const [busqueda, setBusqueda] = useState('');
+  const [demo, setDemo] = useState({ rutinas: 0, entrenamientos: 0 });
 
   const cargar = useCallback(() => {
     async function fetchData() {
-      const [data, dataSalud] = await Promise.all([getEntrenamientos(), getSalud()]);
+      const [data, dataSalud, conteoDemo] = await Promise.all([
+        getEntrenamientos(), getSalud(), contarDatosDemo(),
+      ]);
       setEntrenamientos(data);
       setSalud(dataSalud);
+      setDemo(conteoDemo);
     }
     fetchData();
   }, []);
@@ -235,6 +242,57 @@ export default function HistorialScreen() {
 
   const toggleExpandir = (id) => setExpandido(prev => prev === id ? null : id);
   const totalSeries = (e) => e.ejercicios.reduce((sum, ej) => sum + ej.series.length, 0);
+
+  // Busca por rutina, gimnasio, ejercicio y por las notas de cada serie, que es
+  // donde suele estar el "aquel día que…".
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return entrenamientos;
+    return entrenamientos.filter(e => {
+      if (e.rutinaNombre?.toLowerCase().includes(q)) return true;
+      if (e.gimnasioNombre?.toLowerCase().includes(q)) return true;
+      return (e.ejercicios || []).some(ej =>
+        ej.nombre?.toLowerCase().includes(q) ||
+        (ej.series || []).some(s => s.nota?.toLowerCase().includes(q))
+      );
+    });
+  }, [entrenamientos, busqueda]);
+
+  const limpiarDemo = () => {
+    Alert.alert(
+      'Borrar datos de ejemplo',
+      `Se eliminarán ${demo.entrenamientos} entrenamientos de muestra. Tus datos reales se conservan.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Borrar', style: 'destructive',
+          onPress: async () => { await borrarDatosDemo(); cargar(); },
+        },
+      ]
+    );
+  };
+
+  const editar = (item) => {
+    navigation.navigate('RutinasTab', {
+      screen: 'Entrenar',
+      params: { rutinaId: item.rutinaId, entrenamientoId: item.id },
+    });
+  };
+
+  const borrar = (item) => {
+    const fecha = new Date(item.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+    Alert.alert(
+      'Eliminar entrenamiento',
+      `¿Eliminar la sesión de ${item.rutinaNombre} del ${fecha}? No se puede deshacer.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar', style: 'destructive',
+          onPress: async () => { await deleteEntrenamiento(item.id); cargar(); },
+        },
+      ]
+    );
+  };
   const formatFecha = (fecha) =>
     new Date(fecha).toLocaleDateString('es-ES', {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
@@ -245,10 +303,38 @@ export default function HistorialScreen() {
     const ts = totalSeries(item);
     const workoutSalud = buscarSalud(item, salud);
     return (
+      <Swipeable
+        renderLeftActions={() => (
+          <TouchableOpacity
+            style={styles.editAction}
+            onPress={() => editar(item)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={`Editar entrenamiento de ${item.rutinaNombre}`}
+          >
+            <Text style={{ fontSize: 20 }}>✏️</Text>
+          </TouchableOpacity>
+        )}
+        renderRightActions={() => (
+          <TouchableOpacity
+            style={styles.deleteAction}
+            onPress={() => borrar(item)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={`Eliminar entrenamiento de ${item.rutinaNombre}`}
+          >
+            <Text style={{ fontSize: 20 }}>🗑️</Text>
+          </TouchableOpacity>
+        )}
+      >
       <TouchableOpacity
         style={[styles.card, abierto && styles.cardOpen]}
         onPress={() => toggleExpandir(item.id)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.rutinaNombre}, ${formatFecha(item.fecha)}, ${ts} series`}
+        accessibilityHint="Desliza a la derecha para editar, a la izquierda para eliminar"
+        accessibilityState={{ expanded: abierto }}
       >
         <View style={styles.cardHeader}>
           <View style={styles.cardLeft}>
@@ -290,6 +376,7 @@ export default function HistorialScreen() {
           </View>
         )}
       </TouchableOpacity>
+      </Swipeable>
     );
   };
 
@@ -307,6 +394,9 @@ export default function HistorialScreen() {
             style={[styles.toggleBtn, vista === 'lista' && styles.toggleBtnActive]}
             onPress={() => setVista('lista')}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Ver como lista"
+            accessibilityState={{ selected: vista === 'lista' }}
           >
             <Text style={[styles.toggleBtnText, vista === 'lista' && styles.toggleBtnTextActive]}>☰</Text>
           </TouchableOpacity>
@@ -314,6 +404,9 @@ export default function HistorialScreen() {
             style={[styles.toggleBtn, vista === 'calendario' && styles.toggleBtnActive]}
             onPress={() => setVista('calendario')}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Ver como calendario"
+            accessibilityState={{ selected: vista === 'calendario' }}
           >
             <Text style={[styles.toggleBtnText, vista === 'calendario' && styles.toggleBtnTextActive]}>▦</Text>
           </TouchableOpacity>
@@ -325,20 +418,55 @@ export default function HistorialScreen() {
           <CalendarioView entrenamientos={entrenamientos} />
         </View>
       ) : (
-        <FlatList
-          data={entrenamientos}
-          keyExtractor={item => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>📅</Text>
-              <Text style={styles.emptyText}>Sin entrenamientos aún</Text>
-              <Text style={styles.emptyHint}>Completa tu primer entrenamiento</Text>
+        <>
+          {demo.entrenamientos > 0 && (
+            <View style={styles.demoBanner}>
+              <Text style={styles.demoTexto}>
+                Tienes {demo.entrenamientos} entrenamientos de ejemplo mezclados con los tuyos.
+              </Text>
+              <TouchableOpacity
+                style={styles.demoBtn}
+                onPress={limpiarDemo}
+                accessibilityRole="button"
+                accessibilityLabel="Borrar los datos de ejemplo"
+              >
+                <Text style={styles.demoBtnTxt}>Borrar</Text>
+              </TouchableOpacity>
             </View>
-          }
-        />
+          )}
+
+          <View style={styles.buscadorRow}>
+            <TextInput
+              style={styles.buscador}
+              value={busqueda}
+              onChangeText={setBusqueda}
+              placeholder="Buscar rutina, ejercicio o nota..."
+              placeholderTextColor={colors.muted}
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+              accessibilityLabel="Buscar en el historial"
+            />
+          </View>
+          <FlatList
+            data={filtrados}
+            keyExtractor={item => item.id}
+            renderItem={renderItem}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyEmoji}>{busqueda ? '🔍' : '📅'}</Text>
+                <Text style={styles.emptyText}>
+                  {busqueda ? 'Sin resultados' : 'Sin entrenamientos aún'}
+                </Text>
+                <Text style={styles.emptyHint}>
+                  {busqueda ? `Nada coincide con "${busqueda}"` : 'Completa tu primer entrenamiento'}
+                </Text>
+              </View>
+            }
+          />
+        </>
       )}
     </SafeAreaView>
   );
@@ -359,6 +487,33 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: colors.border,
   },
   toggleBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  demoBanner: {
+    marginHorizontal: 20, marginBottom: 12, padding: 14,
+    backgroundColor: colors.primaryLight, borderRadius: radius.md,
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+  },
+  demoTexto: { flex: 1, fontSize: 13, color: colors.primaryDark, fontWeight: '600' },
+  demoBtn: {
+    paddingHorizontal: 14, paddingVertical: 8,
+    backgroundColor: colors.primary, borderRadius: 20,
+  },
+  demoBtnTxt: { color: colors.white, fontWeight: '700', fontSize: 13 },
+  buscadorRow: { paddingHorizontal: 20, marginBottom: 12 },
+  buscador: {
+    backgroundColor: colors.card, borderRadius: radius.md,
+    paddingHorizontal: 16, paddingVertical: 12, fontSize: 15,
+    color: colors.text, ...shadow.sm,
+  },
+  editAction: {
+    backgroundColor: colors.info, width: 70, height: '100%',
+    alignItems: 'center', justifyContent: 'center',
+    borderRadius: radius.lg, marginBottom: 12,
+  },
+  deleteAction: {
+    backgroundColor: colors.danger, width: 70, height: '100%',
+    alignItems: 'center', justifyContent: 'center',
+    borderRadius: radius.lg, marginBottom: 12,
+  },
   toggleBtnText: { fontSize: 16, color: colors.muted },
   toggleBtnTextActive: { color: colors.white },
 

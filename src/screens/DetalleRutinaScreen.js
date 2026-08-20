@@ -1,12 +1,13 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, FlatList,
-  StyleSheet, Alert, Modal,
+  StyleSheet, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Swipeable } from 'react-native-gesture-handler';
 import { getRutinas, saveRutina, crearId } from '../storage';
+import ModalRenombrar from '../components/ModalRenombrar';
 import { colors, radius, shadow } from '../theme';
 
 export default function DetalleRutinaScreen({ route, navigation }) {
@@ -29,7 +30,7 @@ export default function DetalleRutinaScreen({ route, navigation }) {
       }
     }
     fetchData();
-  }, [rutinaId]);
+  }, [rutinaId, navigation]);
 
   useFocusEffect(cargar);
 
@@ -84,6 +85,8 @@ export default function DetalleRutinaScreen({ route, navigation }) {
       style={styles.editAction}
       onPress={() => abrirRenombrar(ej)}
       activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={`Renombrar ejercicio ${ej.nombre}`}
     >
       <Text style={{ fontSize: 20 }}>✏️</Text>
     </TouchableOpacity>
@@ -95,6 +98,8 @@ export default function DetalleRutinaScreen({ route, navigation }) {
         style={styles.startBtn}
         onPress={() => navigation.navigate('Entrenar', { rutinaId })}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel="Empezar entrenamiento"
       >
         <Text style={styles.startBtnEmoji}>▶</Text>
         <Text style={styles.startBtnText}>Empezar entrenamiento</Text>
@@ -113,8 +118,15 @@ export default function DetalleRutinaScreen({ route, navigation }) {
           placeholderTextColor={colors.muted}
           returnKeyType="done"
           onSubmitEditing={agregarEjercicio}
+          accessibilityLabel="Nombre del nuevo ejercicio"
         />
-        <TouchableOpacity style={styles.addBtn} onPress={agregarEjercicio} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={agregarEjercicio}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Añadir ejercicio"
+        >
           <Text style={styles.addBtnText}>+</Text>
         </TouchableOpacity>
       </View>
@@ -136,6 +148,8 @@ export default function DetalleRutinaScreen({ route, navigation }) {
               <TouchableOpacity
                 style={styles.deleteBtn}
                 onPress={() => eliminarEjercicio(item.id, item.nombre)}
+                accessibilityRole="button"
+                accessibilityLabel={`Eliminar ejercicio ${item.nombre}`}
               >
                 <Text style={styles.deleteBtnText}>🗑️</Text>
               </TouchableOpacity>
@@ -151,28 +165,14 @@ export default function DetalleRutinaScreen({ route, navigation }) {
         }
       />
 
-      <Modal visible={renombreModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={styles.modalTitle}>Renombrar</Text>
-            <TextInput
-              style={styles.modalInput}
-              value={nuevoNombre}
-              onChangeText={setNuevoNombre}
-              autoFocus
-              selectTextOnFocus
-            />
-            <View style={styles.modalBtns}>
-              <TouchableOpacity style={styles.modalBtnCancel} onPress={() => setRenombreModal(false)}>
-                <Text style={styles.modalBtnCancelText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.modalBtnSave} onPress={guardarNombre}>
-                <Text style={styles.modalBtnSaveText}>Guardar</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <ModalRenombrar
+        visible={renombreModal}
+        titulo="Renombrar ejercicio"
+        valor={nuevoNombre}
+        onChange={setNuevoNombre}
+        onGuardar={guardarNombre}
+        onCancelar={() => setRenombreModal(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: { fontSize: 16 },
   editAction: {
-    backgroundColor: '#4A90E2',
+    backgroundColor: colors.info,
     width: 60,
     height: '100%',
     alignItems: 'center',
@@ -230,14 +230,4 @@ const styles = StyleSheet.create({
   emptyEmoji: { fontSize: 50, marginBottom: 12 },
   emptyText: { fontSize: 18, fontWeight: '700', color: colors.text },
   emptyHint: { fontSize: 13, color: colors.muted, marginTop: 4 },
-  // Modal styles
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center' },
-  modalBox: { backgroundColor: '#fff', borderRadius: 16, padding: 24, width: '85%' },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#1A1A1A', marginBottom: 16 },
-  modalInput: { borderWidth: 1.5, borderColor: '#5B4FE8', borderRadius: 10, padding: 12, fontSize: 16, color: '#1A1A1A', marginBottom: 20 },
-  modalBtns: { flexDirection: 'row', gap: 10 },
-  modalBtnCancel: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#EEEEEE', alignItems: 'center' },
-  modalBtnCancelText: { color: '#888', fontWeight: '600' },
-  modalBtnSave: { flex: 1, padding: 12, borderRadius: 10, backgroundColor: '#5B4FE8', alignItems: 'center' },
-  modalBtnSaveText: { color: '#fff', fontWeight: '700' },
 });

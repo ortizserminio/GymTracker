@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Modal } from 'react-native';
 import { saveSalud, formatearDuracion } from '../salud';
 import { colors, radius, shadow } from '../theme';
@@ -13,19 +13,14 @@ function fechaLarga(iso) {
 /**
  * Confirmación del import de Salud disparado por el atajo.
  * `payload` es lo que devuelve parseImportURL; `error` es su mensaje si falló.
+ *
+ * Quien lo renderiza le pasa una `key` distinta por cada URL entrante, así que
+ * el componente se monta de cero y no hace falta resetear el estado a mano: el
+ * resultado de la importación anterior no puede quedarse pegado en pantalla.
  */
 export default function ImportSaludModal({ visible, payload, error, onClose }) {
   const [guardando, setGuardando] = useState(false);
   const [resultado, setResultado] = useState(null);
-
-  // Cada URL entrante abre el modal de cero: si no reseteamos, el resultado
-  // de la importación anterior se quedaría pegado en pantalla.
-  useEffect(() => {
-    if (visible) {
-      setResultado(null);
-      setGuardando(false);
-    }
-  }, [visible, payload, error]);
 
   const confirmar = async () => {
     if (!payload?.workouts?.length) return;

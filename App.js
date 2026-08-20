@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as Linking from 'expo-linking';
 import { colors } from './src/theme';
-import { getRutinas, saveRutina, getEntrenamientos, saveEntrenamiento } from './src/storage';
+import { saveRutina, saveEntrenamiento, getSeedHecho, setSeedHecho } from './src/storage';
 import { parseImportURL } from './src/salud';
 
 import RutinasScreen from './src/screens/RutinasScreen';
@@ -45,26 +45,28 @@ function RutinasStack() {
   );
 }
 
+// Datos de ejemplo para que la app no arranque vacía. Antes se re-sembraban
+// cada vez que el histórico quedaba a cero; ahora se marcan con `demo: true`
+// y una bandera impide repetirlo, para que se puedan borrar de verdad.
 async function seedData() {
-  const existentes = await getEntrenamientos();
-  if (existentes.length > 0) return;
+  if (await getSeedHecho()) return;
 
   await saveRutina({
-    id: '1000', nombre: 'Push', ejercicios: [
+    id: '1000', nombre: 'Push', demo: true, ejercicios: [
       { id: '1001', nombre: 'Press de banca' },
       { id: '1002', nombre: 'Press inclinado' },
       { id: '1003', nombre: 'Aperturas' },
     ],
   });
   await saveRutina({
-    id: '2000', nombre: 'Pull', ejercicios: [
+    id: '2000', nombre: 'Pull', demo: true, ejercicios: [
       { id: '2001', nombre: 'Dominadas' },
       { id: '2002', nombre: 'Remo con barra' },
       { id: '2003', nombre: 'Curl de bíceps' },
     ],
   });
   await saveRutina({
-    id: '3000', nombre: 'Piernas', ejercicios: [
+    id: '3000', nombre: 'Piernas', demo: true, ejercicios: [
       { id: '3001', nombre: 'Sentadilla' },
       { id: '3002', nombre: 'Prensa' },
       { id: '3003', nombre: 'Curl femoral' },
@@ -74,49 +76,49 @@ async function seedData() {
   const d = (dias) => new Date(Date.now() - dias * 86400000).toISOString();
   const entrenamientos = [
     // PUSH — 8 sesiones
-    { id: 'p1', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(56),
+    { id: 'p1', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(56),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '65', reps: '10', nota: '' }, { peso: '67.5', reps: '8', nota: '' }, { peso: '67.5', reps: '7', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '55', reps: '10', nota: '' }, { peso: '55', reps: '9', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '18', reps: '12', nota: '' }, { peso: '18', reps: '12', nota: '' }] },
       ]},
-    { id: 'p2', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(49),
+    { id: 'p2', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(49),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '67.5', reps: '10', nota: '' }, { peso: '70', reps: '8', nota: '' }, { peso: '70', reps: '7', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '57.5', reps: '10', nota: '' }, { peso: '57.5', reps: '9', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '18', reps: '12', nota: '' }, { peso: '20', reps: '10', nota: '' }] },
       ]},
-    { id: 'p3', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(42),
+    { id: 'p3', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(42),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '70', reps: '10', nota: '' }, { peso: '72.5', reps: '8', nota: '' }, { peso: '72.5', reps: '6', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '60', reps: '10', nota: '' }, { peso: '60', reps: '8', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '20', reps: '12', nota: '' }, { peso: '20', reps: '11', nota: '' }] },
       ]},
-    { id: 'p4', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(35),
+    { id: 'p4', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(35),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '72.5', reps: '10', nota: '' }, { peso: '75', reps: '8', nota: '' }, { peso: '75', reps: '7', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '60', reps: '10', nota: '' }, { peso: '62.5', reps: '8', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '20', reps: '12', nota: '' }, { peso: '22', reps: '10', nota: '' }] },
       ]},
-    { id: 'p5', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(28),
+    { id: 'p5', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(28),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '75', reps: '10', nota: '' }, { peso: '77.5', reps: '8', nota: '' }, { peso: '77.5', reps: '6', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '62.5', reps: '10', nota: '' }, { peso: '65', reps: '7', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '22', reps: '12', nota: '' }, { peso: '22', reps: '11', nota: '' }] },
       ]},
-    { id: 'p6', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(21),
+    { id: 'p6', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(21),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '77.5', reps: '10', nota: '' }, { peso: '80', reps: '8', nota: '' }, { peso: '80', reps: '6', nota: 'buen día' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '65', reps: '10', nota: '' }, { peso: '65', reps: '8', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '22', reps: '12', nota: '' }, { peso: '24', reps: '10', nota: '' }] },
       ]},
-    { id: 'p7', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(14),
+    { id: 'p7', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(14),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '80', reps: '10', nota: '' }, { peso: '82.5', reps: '8', nota: '' }, { peso: '82.5', reps: '6', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '65', reps: '10', nota: '' }, { peso: '67.5', reps: '8', nota: '' }] },
         { id: '1003', nombre: 'Aperturas', series: [{ peso: '24', reps: '12', nota: '' }, { peso: '24', reps: '11', nota: '' }] },
       ]},
-    { id: 'p8', rutinaId: '1000', rutinaNombre: 'Push', fecha: d(7),
+    { id: 'p8', rutinaId: '1000', demo: true, rutinaNombre: 'Push', fecha: d(7),
       ejercicios: [
         { id: '1001', nombre: 'Press de banca', series: [{ peso: '82.5', reps: '10', nota: '' }, { peso: '85', reps: '8', nota: 'récord' }, { peso: '85', reps: '6', nota: '' }] },
         { id: '1002', nombre: 'Press inclinado', series: [{ peso: '67.5', reps: '10', nota: '' }, { peso: '70', reps: '7', nota: '' }] },
@@ -124,49 +126,49 @@ async function seedData() {
       ]},
 
     // PULL — 8 sesiones
-    { id: 'l1', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(54),
+    { id: 'l1', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(54),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '0', reps: '7', nota: '' }, { peso: '0', reps: '6', nota: '' }, { peso: '0', reps: '5', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '70', reps: '10', nota: '' }, { peso: '70', reps: '9', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '13', reps: '12', nota: '' }, { peso: '13', reps: '10', nota: '' }] },
       ]},
-    { id: 'l2', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(47),
+    { id: 'l2', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(47),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '0', reps: '8', nota: '' }, { peso: '0', reps: '7', nota: '' }, { peso: '0', reps: '6', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '72.5', reps: '10', nota: '' }, { peso: '72.5', reps: '8', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '14', reps: '12', nota: '' }, { peso: '14', reps: '10', nota: '' }] },
       ]},
-    { id: 'l3', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(40),
+    { id: 'l3', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(40),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '2.5', reps: '8', nota: 'lastre' }, { peso: '2.5', reps: '7', nota: '' }, { peso: '2.5', reps: '5', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '75', reps: '10', nota: '' }, { peso: '75', reps: '9', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '14', reps: '12', nota: '' }, { peso: '15', reps: '10', nota: '' }] },
       ]},
-    { id: 'l4', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(33),
+    { id: 'l4', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(33),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '5', reps: '8', nota: '' }, { peso: '5', reps: '7', nota: '' }, { peso: '5', reps: '5', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '77.5', reps: '10', nota: '' }, { peso: '77.5', reps: '8', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '15', reps: '12', nota: '' }, { peso: '15', reps: '10', nota: '' }] },
       ]},
-    { id: 'l5', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(26),
+    { id: 'l5', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(26),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '5', reps: '9', nota: '' }, { peso: '7.5', reps: '7', nota: '' }, { peso: '7.5', reps: '5', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '80', reps: '10', nota: '' }, { peso: '80', reps: '8', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '15', reps: '12', nota: '' }, { peso: '16', reps: '9', nota: '' }] },
       ]},
-    { id: 'l6', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(19),
+    { id: 'l6', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(19),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '7.5', reps: '8', nota: '' }, { peso: '7.5', reps: '7', nota: '' }, { peso: '10', reps: '5', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '80', reps: '10', nota: '' }, { peso: '82.5', reps: '8', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '16', reps: '12', nota: '' }, { peso: '16', reps: '10', nota: '' }] },
       ]},
-    { id: 'l7', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(12),
+    { id: 'l7', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(12),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '10', reps: '8', nota: '' }, { peso: '10', reps: '7', nota: '' }, { peso: '10', reps: '6', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '82.5', reps: '10', nota: '' }, { peso: '85', reps: '7', nota: '' }] },
         { id: '2003', nombre: 'Curl de bíceps', series: [{ peso: '16', reps: '12', nota: '' }, { peso: '17', reps: '9', nota: '' }] },
       ]},
-    { id: 'l8', rutinaId: '2000', rutinaNombre: 'Pull', fecha: d(5),
+    { id: 'l8', rutinaId: '2000', demo: true, rutinaNombre: 'Pull', fecha: d(5),
       ejercicios: [
         { id: '2001', nombre: 'Dominadas', series: [{ peso: '10', reps: '9', nota: '' }, { peso: '12.5', reps: '7', nota: 'récord' }, { peso: '12.5', reps: '5', nota: '' }] },
         { id: '2002', nombre: 'Remo con barra', series: [{ peso: '85', reps: '10', nota: '' }, { peso: '87.5', reps: '7', nota: '' }] },
@@ -174,49 +176,49 @@ async function seedData() {
       ]},
 
     // PIERNAS — 8 sesiones
-    { id: 'g1', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(52),
+    { id: 'g1', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(52),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '85', reps: '8', nota: '' }, { peso: '90', reps: '6', nota: '' }, { peso: '90', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '130', reps: '10', nota: '' }, { peso: '140', reps: '8', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '35', reps: '12', nota: '' }, { peso: '35', reps: '10', nota: '' }] },
       ]},
-    { id: 'g2', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(45),
+    { id: 'g2', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(45),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '90', reps: '8', nota: '' }, { peso: '95', reps: '6', nota: '' }, { peso: '95', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '140', reps: '10', nota: '' }, { peso: '150', reps: '8', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '37.5', reps: '12', nota: '' }, { peso: '37.5', reps: '10', nota: '' }] },
       ]},
-    { id: 'g3', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(38),
+    { id: 'g3', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(38),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '95', reps: '8', nota: '' }, { peso: '100', reps: '6', nota: '' }, { peso: '100', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '150', reps: '10', nota: '' }, { peso: '160', reps: '8', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '37.5', reps: '12', nota: '' }, { peso: '40', reps: '10', nota: '' }] },
       ]},
-    { id: 'g4', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(31),
+    { id: 'g4', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(31),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '100', reps: '8', nota: '' }, { peso: '105', reps: '6', nota: '' }, { peso: '105', reps: '5', nota: 'buen día' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '160', reps: '10', nota: '' }, { peso: '170', reps: '7', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '40', reps: '12', nota: '' }, { peso: '40', reps: '10', nota: '' }] },
       ]},
-    { id: 'g5', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(24),
+    { id: 'g5', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(24),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '105', reps: '8', nota: '' }, { peso: '107.5', reps: '6', nota: '' }, { peso: '107.5', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '170', reps: '10', nota: '' }, { peso: '175', reps: '7', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '40', reps: '12', nota: '' }, { peso: '42.5', reps: '9', nota: '' }] },
       ]},
-    { id: 'g6', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(17),
+    { id: 'g6', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(17),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '107.5', reps: '8', nota: '' }, { peso: '110', reps: '6', nota: '' }, { peso: '110', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '175', reps: '10', nota: '' }, { peso: '180', reps: '7', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '42.5', reps: '12', nota: '' }, { peso: '42.5', reps: '10', nota: '' }] },
       ]},
-    { id: 'g7', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(10),
+    { id: 'g7', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(10),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '110', reps: '8', nota: '' }, { peso: '112.5', reps: '6', nota: '' }, { peso: '112.5', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '180', reps: '10', nota: '' }, { peso: '185', reps: '7', nota: '' }] },
         { id: '3003', nombre: 'Curl femoral', series: [{ peso: '42.5', reps: '12', nota: '' }, { peso: '45', reps: '9', nota: '' }] },
       ]},
-    { id: 'g8', rutinaId: '3000', rutinaNombre: 'Piernas', fecha: d(3),
+    { id: 'g8', rutinaId: '3000', demo: true, rutinaNombre: 'Piernas', fecha: d(3),
       ejercicios: [
         { id: '3001', nombre: 'Sentadilla', series: [{ peso: '112.5', reps: '8', nota: '' }, { peso: '115', reps: '6', nota: 'récord' }, { peso: '115', reps: '5', nota: '' }] },
         { id: '3002', nombre: 'Prensa', series: [{ peso: '185', reps: '10', nota: '' }, { peso: '190', reps: '7', nota: '' }] },
@@ -227,6 +229,8 @@ async function seedData() {
   for (const e of entrenamientos) {
     await saveEntrenamiento(e);
   }
+
+  await setSeedHecho();
 }
 
 /**
@@ -250,10 +254,13 @@ function ImportadorSalud() {
       const destino = hostname || path?.replace(/^\//, '');
       if (destino !== 'import') return;
 
+      // `id` sólo sirve de key: fuerza a remontar el modal en cada URL, para
+      // que no arrastre el resultado de la importación anterior.
+      const id = Date.now();
       try {
-        setEstado({ payload: parseImportURL(queryParams), error: null });
+        setEstado({ id, payload: parseImportURL(queryParams), error: null });
       } catch (e) {
-        setEstado({ payload: null, error: e.message });
+        setEstado({ id, payload: null, error: e.message });
       }
     };
 
@@ -267,6 +274,7 @@ function ImportadorSalud() {
 
   return (
     <ImportSaludModal
+      key={estado?.id}
       visible={!!estado}
       payload={estado?.payload}
       error={estado?.error}

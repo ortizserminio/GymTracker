@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView,
   StyleSheet, StatusBar, Dimensions,
@@ -6,10 +6,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { LineChart } from 'react-native-chart-kit';
-import { getEntrenamientos, getGimnasios } from '../storage';
+import { getEntrenamientos, getRutinas } from '../storage';
+import { construirIndice, seriePorEjercicio } from '../ejercicios';
 import { colors, radius, shadow } from '../theme';
 
 const { width } = Dimensions.get('window');
+
+// Máximo de etiquetas en el eje X: con una por sesión se solapaban pasadas ~8.
+const MAX_ETIQUETAS = 6;
 
 const COMPUESTOS = [
   'sentadilla', 'peso muerto', 'press de banca', 'press inclinado',
@@ -18,107 +22,97 @@ const COMPUESTOS = [
 ];
 
 function esCompuesto(nombre) {
-  const n = nombre.toLowerCase();
+  const n = (nombre || '').toLowerCase();
   return COMPUESTOS.some(c => n.includes(c));
 }
 
+const METRICAS = {
+  pesoMax: { etiqueta: 'Peso máximo', sub: 'Peso máximo por sesión (kg)', unidad: 'kg', decimales: 1 },
+  volumen: { etiqueta: 'Volumen', sub: 'Carga total por sesión (peso × reps)', unidad: 'kg', decimales: 0 },
+};
+
 export default function ProgresoScreen() {
   const [entrenamientos, setEntrenamientos] = useState([]);
-  const [rutinaEjercicios, setRutinaEjercicios] = useState({});
-  const [rutinaSeleccionada, setRutinaSeleccionada] = useState(null);
-  const [ejercicioSeleccionado, setEjercicioSeleccionado] = useState(null);
-  const [puntos, setPuntos] = useState([]);
-
-  // Gym filter
+  const [rutinas, setRutinas] = useState([]);
+  const [claveRutinaSel, setClaveRutinaSel] = useState(null);
+  const [claveEjercicioSel, setClaveEjercicioSel] = useState(null);
   const [gimnasioFiltro, setGimnasioFiltro] = useState(null);
-  const [gimnasiosConDatos, setGimnasiosConDatos] = useState([]);
+  const [metrica, setMetrica] = useState('pesoMax');
 
   const cargar = useCallback(() => {
-    async function fetchData() {
-      const data = await getEntrenamientos();
+    let vivo = true;
+    (async () => {
+      const [data, rts] = await Promise.all([getEntrenamientos(), getRutinas()]);
+      if (!vivo) return;
       setEntrenamientos(data);
-
-      // Compute gyms that have workouts
-      const gymIds = [...new Set(data.filter(e => e.gimnasioId).map(e => e.gimnasioId))];
-      const gymMap = {};
-      data.forEach(e => {
-        if (e.gimnasioId && e.gimnasioNombre) gymMap[e.gimnasioId] = e.gimnasioNombre;
-      });
-      setGimnasiosConDatos(gymIds.map(id => ({ id, nombre: gymMap[id] || id })));
-
-      buildRutinaEjercicios(data, gimnasioFiltro);
-    }
-    fetchData();
+      setRutinas(rts);
+    })();
+    return () => { vivo = false; };
   }, []);
-
-  const buildRutinaEjercicios = (data, filtro) => {
-    const filtrados = filtro ? data.filter(e => e.gimnasioId === filtro) : data;
-
-    const map = {};
-    filtrados.forEach(e => {
-      if (!map[e.rutinaNombre]) map[e.rutinaNombre] = [];
-      e.ejercicios.forEach(ej => {
-        if (!map[e.rutinaNombre].includes(ej.nombre))
-          map[e.rutinaNombre].push(ej.nombre);
-      });
-    });
-
-    Object.keys(map).forEach(r => {
-      map[r].sort((a, b) => {
-        const aC = esCompuesto(a), bC = esCompuesto(b);
-        if (aC && !bC) return -1;
-        if (!aC && bC) return 1;
-        return 0;
-      });
-    });
-
-    setRutinaEjercicios(map);
-
-    const rutinas = Object.keys(map);
-    if (rutinas.length > 0) {
-      setRutinaSeleccionada(rutinas[0]);
-      if (map[rutinas[0]]?.length > 0)
-        setEjercicioSeleccionado(map[rutinas[0]][0]);
-    } else {
-      setRutinaSeleccionada(null);
-      setEjercicioSeleccionado(null);
-    }
-  };
 
   useFocusEffect(cargar);
 
-  useEffect(() => {
-    if (rutinaSeleccionada && rutinaEjercicios[rutinaSeleccionada]?.length > 0)
-      setEjercicioSeleccionado(rutinaEjercicios[rutinaSeleccionada][0]);
-  }, [rutinaSeleccionada]);
+  // Todo lo derivado se recalcula por composición. Antes `cargar` construía el
+  // índice dentro de un useCallback con dependencias [], así que se quedaba con
+  // el gimnasioFiltro del primer render: al volver a la pestaña el chip seguía
+  // marcado pero la lista mostraba todos los gimnasios.
+  const entrenamientosFiltrados = useMemo(() => (
+    gimnasioFiltro ? entrenamientos.filter(e => e.gimnasioId === gimnasioFiltro) : entrenamientos
+  ), [entrenamientos, gimnasioFiltro]);
 
-  useEffect(() => {
-    if (!ejercicioSeleccionado) { setPuntos([]); return; }
+  const gimnasiosConDatos = useMemo(() => {
+    const map = new Map();
+    entrenamientos.forEach(e => {
+      if (e.gimnasioId) map.set(e.gimnasioId, e.gimnasioNombre || e.gimnasioId);
+    });
+    return [...map].map(([id, nombre]) => ({ id, nombre }));
+  }, [entrenamientos]);
 
-    const entrenamientosFiltrados = gimnasioFiltro
-      ? entrenamientos.filter(e => e.gimnasioId === gimnasioFiltro)
-      : entrenamientos;
+  const indice = useMemo(() => {
+    const grupos = construirIndice(entrenamientosFiltrados, rutinas);
+    grupos.forEach(g => {
+      g.ejercicios.sort((a, b) => {
+        const aC = esCompuesto(a.nombre), bC = esCompuesto(b.nombre);
+        if (aC && !bC) return -1;
+        if (!aC && bC) return 1;
+        return a.nombre.localeCompare(b.nombre, 'es');
+      });
+    });
+    return grupos;
+  }, [entrenamientosFiltrados, rutinas]);
 
-    const pts = entrenamientosFiltrados
-      .filter(e => e.ejercicios.some(ej => ej.nombre === ejercicioSeleccionado))
-      .map(e => {
-        const ej = e.ejercicios.find(x => x.nombre === ejercicioSeleccionado);
-        const pesos = ej.series.map(s => parseFloat(s.peso)).filter(v => !isNaN(v) && v > 0);
-        const pesoMax = pesos.length > 0 ? Math.max(...pesos) : 0;
-        return { fecha: e.fecha, pesoMax, totalSeries: ej.series.length };
-      })
-      .reverse();
-    setPuntos(pts);
-  }, [ejercicioSeleccionado, entrenamientos, gimnasioFiltro]);
+  // La selección se conserva mientras siga existiendo; sólo se cae a la
+  // primera opción cuando la elegida desaparece del índice. Antes cada vuelta
+  // a la pestaña te devolvía a la primera rutina y al primer ejercicio.
+  const rutinaActiva = useMemo(() => (
+    indice.find(g => g.clave === claveRutinaSel) || indice[0] || null
+  ), [indice, claveRutinaSel]);
 
-  const aplicarFiltroGym = (gymId) => {
-    setGimnasioFiltro(gymId);
-    const filtrados = gymId ? entrenamientos.filter(e => e.gimnasioId === gymId) : entrenamientos;
-    buildRutinaEjercicios(filtrados, gymId);
+  const ejercicioActivo = useMemo(() => {
+    if (!rutinaActiva) return null;
+    return rutinaActiva.ejercicios.find(e => e.clave === claveEjercicioSel)
+      || rutinaActiva.ejercicios[0]
+      || null;
+  }, [rutinaActiva, claveEjercicioSel]);
+
+  const puntos = useMemo(() => (
+    ejercicioActivo ? seriePorEjercicio(entrenamientosFiltrados, ejercicioActivo.clave) : []
+  ), [entrenamientosFiltrados, ejercicioActivo]);
+
+  const conf = METRICAS[metrica];
+  const valores = puntos.map(p => p[metrica] || 0);
+
+  // Etiquetas espaciadas: sólo unas pocas llevan texto, el resto van vacías.
+  const etiquetas = puntos.map((p, i) => {
+    const paso = Math.max(1, Math.ceil(puntos.length / MAX_ETIQUETAS));
+    if (i % paso !== 0 && i !== puntos.length - 1) return '';
+    return new Date(p.fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+  });
+
+  const seleccionarRutina = (clave) => {
+    setClaveRutinaSel(clave);
+    setClaveEjercicioSel(null); // que elija el primero de la rutina nueva
   };
-
-  const rutinas = Object.keys(rutinaEjercicios);
-  const ejerciciosDeRutina = rutinaSeleccionada ? (rutinaEjercicios[rutinaSeleccionada] || []) : [];
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -126,18 +120,20 @@ export default function ProgresoScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.title}>Progreso</Text>
-          <Text style={styles.subtitle}>Evolución de tu peso máximo</Text>
+          <Text style={styles.subtitle}>{conf.sub}</Text>
         </View>
 
-        {/* Gym filter */}
         {gimnasiosConDatos.length > 0 && (
           <>
             <Text style={styles.sectionLabel}>Gimnasio</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               <TouchableOpacity
                 style={[styles.chip, gimnasioFiltro === null && styles.chipActive]}
-                onPress={() => aplicarFiltroGym(null)}
+                onPress={() => setGimnasioFiltro(null)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Ver todos los gimnasios"
+                accessibilityState={{ selected: gimnasioFiltro === null }}
               >
                 <Text style={[styles.chipText, gimnasioFiltro === null && styles.chipTextActive]}>Todos</Text>
               </TouchableOpacity>
@@ -145,8 +141,11 @@ export default function ProgresoScreen() {
                 <TouchableOpacity
                   key={gym.id}
                   style={[styles.chip, gimnasioFiltro === gym.id && styles.chipActive]}
-                  onPress={() => aplicarFiltroGym(gym.id)}
+                  onPress={() => setGimnasioFiltro(gym.id)}
                   activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filtrar por ${gym.nombre}`}
+                  accessibilityState={{ selected: gimnasioFiltro === gym.id }}
                 >
                   <Text style={[styles.chipText, gimnasioFiltro === gym.id && styles.chipTextActive]}>{gym.nombre}</Text>
                 </TouchableOpacity>
@@ -155,7 +154,7 @@ export default function ProgresoScreen() {
           </>
         )}
 
-        {rutinas.length === 0 ? (
+        {indice.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyEmoji}>📈</Text>
             <Text style={styles.emptyText}>Sin datos aún</Text>
@@ -165,48 +164,69 @@ export default function ProgresoScreen() {
           <>
             <Text style={styles.sectionLabel}>Rutina</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {rutinas.map(r => (
+              {indice.map(g => (
                 <TouchableOpacity
-                  key={r}
-                  style={[styles.chip, rutinaSeleccionada === r && styles.chipActive]}
-                  onPress={() => setRutinaSeleccionada(r)}
+                  key={g.clave}
+                  style={[styles.chip, rutinaActiva?.clave === g.clave && styles.chipActive]}
+                  onPress={() => seleccionarRutina(g.clave)}
                   activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Rutina ${g.nombre}`}
+                  accessibilityState={{ selected: rutinaActiva?.clave === g.clave }}
                 >
-                  <Text style={[styles.chipText, rutinaSeleccionada === r && styles.chipTextActive]}>{r}</Text>
+                  <Text style={[styles.chipText, rutinaActiva?.clave === g.clave && styles.chipTextActive]}>{g.nombre}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
 
             <Text style={styles.sectionLabel}>Ejercicio</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {ejerciciosDeRutina.map(ej => (
+              {(rutinaActiva?.ejercicios || []).map(ej => {
+                const activo = ejercicioActivo?.clave === ej.clave;
+                return (
+                  <TouchableOpacity
+                    key={ej.clave}
+                    style={[styles.chip, activo && styles.chipActive]}
+                    onPress={() => setClaveEjercicioSel(ej.clave)}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ejercicio ${ej.nombre}`}
+                    accessibilityState={{ selected: activo }}
+                  >
+                    {esCompuesto(ej.nombre) && !activo && <View style={styles.compoundDot} />}
+                    <Text style={[styles.chipText, activo && styles.chipTextActive]}>{ej.nombre}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {/* Peso máximo ignora las repeticiones: 3×10 con 60 kg pesa más en
+                el entrenamiento real que 1×1 con 65, y el volumen sí lo refleja. */}
+            <Text style={styles.sectionLabel}>Métrica</Text>
+            <View style={styles.metricaRow}>
+              {Object.entries(METRICAS).map(([k, m]) => (
                 <TouchableOpacity
-                  key={ej}
-                  style={[styles.chip, ejercicioSeleccionado === ej && styles.chipActive]}
-                  onPress={() => setEjercicioSeleccionado(ej)}
+                  key={k}
+                  style={[styles.chip, metrica === k && styles.chipActive]}
+                  onPress={() => setMetrica(k)}
                   activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Medir por ${m.etiqueta}`}
+                  accessibilityState={{ selected: metrica === k }}
                 >
-                  {esCompuesto(ej) && ejercicioSeleccionado !== ej && (
-                    <View style={styles.compoundDot} />
-                  )}
-                  <Text style={[styles.chipText, ejercicioSeleccionado === ej && styles.chipTextActive]}>{ej}</Text>
+                  <Text style={[styles.chipText, metrica === k && styles.chipTextActive]}>{m.etiqueta}</Text>
                 </TouchableOpacity>
               ))}
-            </ScrollView>
+            </View>
 
             {puntos.length >= 1 && (
               <View style={styles.chartCard}>
                 <View style={styles.chartLabels}>
-                  <Text style={styles.chartTitle}>{ejercicioSeleccionado}</Text>
-                  <Text style={styles.chartSub}>Peso máximo por sesión (kg)</Text>
+                  <Text style={styles.chartTitle}>{ejercicioActivo?.nombre}</Text>
+                  <Text style={styles.chartSub}>{conf.sub}</Text>
                 </View>
                 <LineChart
-                  data={{
-                    labels: puntos.map(p =>
-                      new Date(p.fecha).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })
-                    ),
-                    datasets: [{ data: puntos.map(p => p.pesoMax || 0) }],
-                  }}
+                  data={{ labels: etiquetas, datasets: [{ data: valores }] }}
                   width={width - 40}
                   height={200}
                   chartConfig={{
@@ -215,9 +235,9 @@ export default function ProgresoScreen() {
                     backgroundGradientTo: '#7B6FFF',
                     color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
                     labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-                    propsForDots: { r: '5', strokeWidth: '2', stroke: '#fff' },
+                    propsForDots: { r: '5', strokeWidth: '2', stroke: colors.white },
                     propsForLabels: { fontSize: 10 },
-                    decimalPlaces: 1,
+                    decimalPlaces: conf.decimales,
                   }}
                   bezier
                   style={{ borderRadius: 0 }}
@@ -230,17 +250,19 @@ export default function ProgresoScreen() {
                 <Text style={styles.tableTitle}>Resumen</Text>
                 <View style={[styles.tableRow, { paddingBottom: 4 }]}>
                   <Text style={[styles.tableHeader, { flex: 2 }]}>Fecha</Text>
-                  <Text style={[styles.tableHeader, { width: 80, textAlign: 'center' }]}>Peso máx.</Text>
+                  <Text style={[styles.tableHeader, { width: 90, textAlign: 'center' }]}>{conf.etiqueta}</Text>
                   <Text style={[styles.tableHeader, { width: 60, textAlign: 'center' }]}>Series</Text>
                 </View>
-                {puntos.map((p, i) => (
-                  <View key={i} style={[styles.tableRow, i % 2 === 0 && styles.tableRowEven]}>
+                {[...puntos].reverse().map((p, i) => (
+                  <View key={p.fecha + i} style={[styles.tableRow, i % 2 === 0 && styles.tableRowEven]}>
                     <Text style={[styles.tableCell, { flex: 2 }]}>
                       {new Date(p.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}
                     </Text>
-                    <View style={{ width: 80, alignItems: 'center' }}>
+                    <View style={{ width: 90, alignItems: 'center' }}>
                       <View style={styles.pesoChip}>
-                        <Text style={styles.pesoChipText}>{p.pesoMax}kg</Text>
+                        <Text style={styles.pesoChipText}>
+                          {Math.round(p[metrica])}{conf.unidad}
+                        </Text>
                       </View>
                     </View>
                     <Text style={[styles.tableCell, { width: 60, textAlign: 'center' }]}>{p.totalSeries}</Text>
@@ -267,6 +289,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase', letterSpacing: 0.5,
   },
   chipRow: { paddingHorizontal: 20, gap: 8 },
+  metricaRow: { flexDirection: 'row', paddingHorizontal: 20, gap: 8 },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 16, paddingVertical: 9,
@@ -276,9 +299,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.muted },
   chipTextActive: { color: colors.white },
-  compoundDot: {
-    width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary,
-  },
+  compoundDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
   chartCard: {
     marginHorizontal: 20, backgroundColor: colors.primary,
     borderRadius: radius.lg, marginTop: 20, marginBottom: 16,
